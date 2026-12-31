@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E261B"/>
+      <stop offset="55%" stop-color="#173D2B"/>
+      <stop offset="100%" stop-color="#22573E"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0D99B"/>
+      <stop offset="50%" stop-color="#B99A5B"/>
+      <stop offset="100%" stop-color="#8A6C33"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#F0D99B" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#F0D99B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <circle cx="32" cy="32" r="28" fill="url(#glow)"/>
+  <rect x="4" y="4" width="56" height="56" rx="12" stroke="url(#gold)" stroke-opacity="0.28" stroke-width="1"/>
+  <!-- Outer 8-point Rub el Hizb star -->
+  <rect x="17" y="17" width="30" height="30" rx="3" stroke="url(#gold)" stroke-width="2.4"/>
+  <rect x="17" y="17" width="30" height="30" rx="3" transform="rotate(45 32 32)" stroke="url(#gold)" stroke-width="2.4"/>
+  <!-- Inner woven ring -->
+  <circle cx="32" cy="32" r="10.5" fill="#0F291D" stroke="#F7F5EF" stroke-width="1.8" stroke-opacity="0.92"/>
+  <!-- Stylized Wird drop / guiding spark -->
+  <path d="M32 24.5C32 24.5 27.5 29.8 27.5 33.1C27.5 35.6 29.5 37.6 32 37.6C34.5 37.6 36.5 35.6 36.5 33.1C36.5 29.8 32 24.5 32 24.5Z" fill="url(#gold)"/>
+  <circle cx="32" cy="33.4" r="1.6" fill="#0E261B"/>
+</svg>

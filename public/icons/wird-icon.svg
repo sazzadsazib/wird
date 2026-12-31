@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E261B"/>
+      <stop offset="55%" stop-color="#173D2B"/>
+      <stop offset="100%" stop-color="#22573E"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="96" y1="80" x2="416" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2DDA2"/>
+      <stop offset="50%" stop-color="#B99A5B"/>
+      <stop offset="100%" stop-color="#8A6C33"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#F2DDA2" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#F2DDA2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="220" fill="url(#glow)"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" stroke="url(#gold)" stroke-opacity="0.28" stroke-width="6"/>
+  <rect x="136" y="136" width="240" height="240" rx="22" stroke="url(#gold)" stroke-width="18"/>
+  <rect x="136" y="136" width="240" height="240" rx="22" transform="rotate(45 256 256)" stroke="url(#gold)" stroke-width="18"/>
+  <circle cx="256" cy="256" r="84" fill="#0F291D" stroke="#F7F5EF" stroke-width="14" stroke-opacity="0.92"/>
+  <path d="M256 196C256 196 220 238 220 264.5C220 284.4 236.1 300.5 256 300.5C275.9 300.5 292 284.4 292 264.5C292 238 256 196 256 196Z" fill="url(#gold)"/>
+  <circle cx="256" cy="267" r="13" fill="#0E261B"/>
+</svg>

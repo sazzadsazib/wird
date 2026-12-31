@@ -1,0 +1,62 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/AppShell';
+import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
+import { I18nProvider } from './i18n/I18nProvider';
+import { DuaPage } from './pages/DuaPage';
+import { ExplorePage } from './pages/ExplorePage';
+import { HadithPage } from './pages/HadithPage';
+import { HomePage } from './pages/HomePage';
+import { LibraryPage } from './pages/LibraryPage';
+import { OnboardingPage } from './pages/OnboardingPage';
+import { PrayerSchedulePage } from './pages/PrayerSchedulePage';
+import { QiblaPage } from './pages/QiblaPage';
+import { QuranPage } from './pages/QuranPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { SourcesPage } from './pages/SourcesPage';
+import { SurahReaderPage } from './pages/SurahReaderPage';
+import { TasbihPage } from './pages/TasbihPage';
+import { PreferencesProvider, usePreferences } from './storage/PreferencesProvider';
+
+function AppRoutes() {
+  const { preferences } = usePreferences();
+
+  return (
+    <Routes>
+      <Route path="/onboarding" element={<OnboardingPage />} />
+      <Route
+        element={
+          preferences.onboardingCompleted ? <AppShell /> : <Navigate to="/onboarding" replace />
+        }
+      >
+        <Route path="/" element={<HomePage />} />
+        <Route path="/quran" element={<QuranPage />} />
+        <Route path="/quran/:surahNumber" element={<SurahReaderPage />} />
+        <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/duas" element={<DuaPage />} />
+        <Route path="/hadith" element={<HadithPage />} />
+        <Route path="/tasbih" element={<TasbihPage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/prayer-times" element={<PrayerSchedulePage />} />
+        <Route path="/qibla" element={<QiblaPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/sources" element={<SourcesPage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export function App() {
+  return (
+    <PreferencesProvider>
+      <I18nProvider>
+        <BrowserRouter>
+          <AppRoutes />
+          <PwaUpdatePrompt />
+        </BrowserRouter>
+      </I18nProvider>
+    </PreferencesProvider>
+  );
+}
+
+export default App;

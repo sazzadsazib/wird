@@ -1,0 +1,376 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
+  Copy,
+  Pause,
+  Play,
+  RefreshCw,
+  Check,
+} from 'lucide-react';
+import { QuranLoader } from '../components/QuranLoader';
+import { ErrorNotice } from '../components/StateViews';
+import type { AyahDetail, SurahDetail } from '../domain/types';
+import { useI18n } from '../i18n/I18nProvider';
+import { fetchSurahDetail } from '../services/quranApi';
+import { usePreferences } from '../storage/PreferencesProvider';
+
+export function SurahReaderPage() {
+  const { surahNumber } = useParams<{ surahNumber: string }>();
+  const num = Number(surahNumber);
+  const { t } = useI18n();
+  const {
+    preferences,
+    updatePreferences,
+    isBookmarked,
+    toggleBookmark,
+    setReadingProgress,
+  } = usePreferences();
+
+  const [detail, setDetail] = useState<SurahDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [fromCache, setFromCache] = useState(false);
+  const [showEn, setShowEn] = useState(true);
+  const [showBn, setShowBn] = useState(true);
+  const [playingAyah, setPlayingAyah] = useState<number | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [scrollPct, setScrollPct] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const total = doc.scrollHeight - window.innerHeight;
+      if (total <= 0) {
+        setScrollPct(0);
+        return;
+      }
+      setScrollPct(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const load = async () => {
+    if (!Number.isInteger(num) || num < 1 || num > 114) {
+      setError('Invalid Surah number.');
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchSurahDetail(num);
+      setDetail(res.data);
+      setFromCache(res.fromCache);
+      setReadingProgress({
+        surahNumber: res.data.surah.number,
+        surahName: res.data.surah.englishName,
+        surahArabicName: res.data.surah.name,
+        ayahNumber: 1,
+        updatedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load this Surah. Please check your connection and retry.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load();
+    return () => {
+      audioRef.current?.pause();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [num]);
+
+  const playAyah = (ayah: AyahDetail) => {
+    if (playingAyah === ayah.numberInSurah) {
+      audioRef.current?.pause();
+      setPlayingAyah(null);
+      return;
+    }
+
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+    }
+    const audio = audioRef.current;
+    audio.src = ayah.audioUrl;
+    audio.onended = () => {
+      if (!detail) {
+        setPlayingAyah(null);
+        return;
+      }
+      const next = detail.ayahs.find((a) => a.numberInSurah === ayah.numberInSurah + 1);
+      if (next) {
+        playAyah(next);
+      } else {
+        setPlayingAyah(null);
+      }
+    };
+    audio.onerror = () => setPlayingAyah(null);
+    void audio.play().catch(() => setPlayingAyah(null));
+    setPlayingAyah(ayah.numberInSurah);
+
+    if (detail) {
+      setReadingProgress({
+        surahNumber: detail.surah.number,
+        surahName: detail.surah.englishName,
+        surahArabicName: detail.surah.name,
+        ayahNumber: ayah.numberInSurah,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  };
+
+  const copyAyah = async (ayah: AyahDetail) => {
+    if (!detail) return;
+    const ref = `Quran ${detail.surah.number}:${ayah.numberInSurah}`;
+    const lines = [ayah.textArabic];
+    if (showEn && ayah.textEnglish) lines.push(`"${ayah.textEnglish}" (${detail.englishEdition})`);
+    if (showBn && ayah.textBangla) lines.push(`"${ayah.textBangla}" (${detail.banglaEdition})`);
+    lines.push(`— ${ref}`);
+    try {
+      await navigator.clipboard.writeText(lines.join('\n\n'));
+      setCopiedKey(ref);
+      window.setTimeout(() => setCopiedKey(null), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  return (
+    <>
+      {/* Top reading progress bar */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          top: 0,
+          insetInline: 0,
+          height: '3px',
+          backgroundColor: 'transparent',
+          zIndex: 60,
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          style={{
+            width: `${scrollPct}%`,
+            height: '100%',
+            backgroundColor: 'var(--accent-gold)',
+            transition: 'width 120ms ease-out',
+          }}
+        />
+      </div>
+
+      <div className="row-between" style={{ flexWrap: 'wrap' }}>
+        <Link to="/quran" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.85rem' }}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>{t.nav.quran}</span>
+        </Link>
+        {fromCache && <span className="badge">Available offline</span>}
+      </div>
+
+      {loading && <QuranLoader />}
+
+      {error && (
+        <div className="stack-sm">
+          <ErrorNotice message={error} />
+          <button type="button" className="btn btn-secondary" onClick={load} style={{ alignSelf: 'flex-start' }}>
+            <RefreshCw size={15} aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      {detail && (
+        <>
+          <section className="card-hero" style={{ textAlign: 'center' }}>
+            <span className="arabic-inline" style={{ fontSize: '2.2rem', color: 'var(--accent-gold)', display: 'block' }}>
+              {detail.surah.name}
+            </span>
+            <h1 style={{ margin: '0.25rem 0 0', fontSize: '1.5rem' }}>
+              {detail.surah.number}. {detail.surah.englishName}
+            </h1>
+            <p style={{ margin: '0.25rem 0 0', fontSize: '0.88rem', color: 'var(--text-hero-muted)' }}>
+              {detail.surah.englishNameTranslation} · {detail.surah.numberOfAyahs} ayahs ·{' '}
+              {detail.surah.revelationType}
+            </p>
+            <p style={{ margin: '0.65rem 0 0', fontSize: '0.75rem', color: 'var(--text-hero-muted)' }}>
+              Sources: {detail.englishEdition} · {detail.banglaEdition} · Audio: Mishary Alafasy
+            </p>
+          </section>
+
+          {/* Display controls */}
+          <div className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+              <button
+                type="button"
+                className={`btn ${showEn ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ minHeight: '2.2rem', padding: '0 0.75rem' }}
+                onClick={() => setShowEn((v) => !v)}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                className={`btn ${showBn ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ minHeight: '2.2rem', padding: '0 0.75rem' }}
+                onClick={() => setShowBn((v) => !v)}
+              >
+                বাংলা
+              </button>
+              <button
+                type="button"
+                className={`btn ${preferences.showTransliteration ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ minHeight: '2.2rem', padding: '0 0.75rem' }}
+                onClick={() =>
+                  updatePreferences((prev) => ({
+                    ...prev,
+                    showTransliteration: !prev.showTransliteration,
+                  }))
+                }
+              >
+                Translit
+              </button>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ minHeight: '2.2rem', padding: '0 0.65rem' }}
+                aria-label="Decrease Arabic font size"
+                onClick={() =>
+                  updatePreferences((prev) => ({
+                    ...prev,
+                    arabicFontScale: Math.max(0.85, Math.round((prev.arabicFontScale - 0.1) * 100) / 100),
+                  }))
+                }
+              >
+                A−
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ minHeight: '2.2rem', padding: '0 0.65rem' }}
+                aria-label="Increase Arabic font size"
+                onClick={() =>
+                  updatePreferences((prev) => ({
+                    ...prev,
+                    arabicFontScale: Math.min(1.5, Math.round((prev.arabicFontScale + 0.1) * 100) / 100),
+                  }))
+                }
+              >
+                A+
+              </button>
+            </div>
+          </div>
+
+          {/* Ayahs */}
+          <div className="stack-md">
+            {detail.ayahs.map((ayah) => {
+              const ref = `Quran ${detail.surah.number}:${ayah.numberInSurah}`;
+              const bookmarkId = `quran:${detail.surah.number}:${ayah.numberInSurah}`;
+              const saved = isBookmarked(bookmarkId);
+              const isPlaying = playingAyah === ayah.numberInSurah;
+
+              return (
+                <article
+                  key={ayah.number}
+                  className="card stack-sm"
+                  style={{
+                    borderColor: isPlaying ? 'var(--accent-gold)' : undefined,
+                  }}
+                >
+                  <div className="row-between">
+                    <span className="badge">
+                      {detail.surah.number}:{ayah.numberInSurah} · Juz {ayah.juz}
+                    </span>
+                    <div style={{ display: 'flex', gap: '0.25rem' }}>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
+                        onClick={() => playAyah(ayah)}
+                        aria-label={isPlaying ? `Pause ${ref}` : `Play ${ref}`}
+                      >
+                        {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
+                        onClick={() =>
+                          toggleBookmark({
+                            id: bookmarkId,
+                            type: 'quran',
+                            sourceId: detail.sourceId,
+                            reference: ref,
+                            label: `${detail.surah.englishName} (${detail.surah.number}:${ayah.numberInSurah})`,
+                            preview: ayah.textEnglish.slice(0, 140),
+                            route: `/quran/${detail.surah.number}`,
+                          })
+                        }
+                        aria-label={saved ? `Remove bookmark ${ref}` : `Bookmark ${ref}`}
+                      >
+                        {saved ? <BookmarkCheck size={16} color="var(--accent-gold)" /> : <Bookmark size={16} />}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
+                        onClick={() => void copyAyah(ayah)}
+                        aria-label={`Copy ${ref}`}
+                      >
+                        {copiedKey === ref ? <Check size={16} color="var(--accent-primary)" /> : <Copy size={16} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="arabic-text" style={{ margin: '0.35rem 0' }}>
+                    {ayah.textArabic}
+                  </p>
+
+                  {preferences.showTransliteration && ayah.transliteration && (
+                    <p style={{ margin: 0, fontSize: '0.88rem', fontStyle: 'italic', color: 'var(--text-secondary)' }}>
+                      {ayah.transliteration}
+                    </p>
+                  )}
+
+                  {showEn && ayah.textEnglish && (
+                    <p style={{ margin: 0, fontSize: '0.96rem', color: 'var(--text-primary)' }}>
+                      {ayah.textEnglish}
+                    </p>
+                  )}
+
+                  {showBn && ayah.textBangla && (
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: '0.96rem',
+                        fontFamily: 'var(--font-bengali)',
+                        color: 'var(--text-primary)',
+                        lineHeight: 1.75,
+                      }}
+                    >
+                      {ayah.textBangla}
+                    </p>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
