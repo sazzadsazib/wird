@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Check,
 } from 'lucide-react';
+import { IslamicNumberStar } from '../components/IslamicNumberStar';
 import { QuranLoader } from '../components/QuranLoader';
 import { ErrorNotice } from '../components/StateViews';
 import type { AyahDetail, SurahDetail } from '../domain/types';
@@ -275,6 +276,24 @@ export function SurahReaderPage() {
             </div>
           </div>
 
+          {/* Bismillah Banner (omitted for Surah 9 At-Tawbah per canonical Quran text) */}
+          {detail.surah.number !== 9 && detail.surah.number !== 1 && (
+            <div className="bismillah-banner">
+              <p
+                className="arabic-text"
+                style={{
+                  margin: 0,
+                  textAlign: 'center',
+                  fontSize: 'clamp(1.6rem, 3.6vw, 2.2rem)',
+                  color: '#f2dda2',
+                  lineHeight: 1.7,
+                }}
+              >
+                بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+              </p>
+            </div>
+          )}
+
           {/* Ayahs */}
           <div className="stack-md">
             {detail.ayahs.map((ayah) => {
@@ -286,15 +305,18 @@ export function SurahReaderPage() {
               return (
                 <article
                   key={ayah.number}
-                  className="card stack-sm"
+                  className="ayah-card stack-sm"
                   style={{
                     borderColor: isPlaying ? 'var(--accent-gold)' : undefined,
                   }}
                 >
                   <div className="row-between">
-                    <span className="badge">
-                      {detail.surah.number}:{ayah.numberInSurah} · Juz {ayah.juz}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                      <IslamicNumberStar value={ayah.numberInSurah} size={36} />
+                      <span className="surah-meta-chip">
+                        {detail.surah.number}:{ayah.numberInSurah} · Juz {ayah.juz}
+                      </span>
+                    </div>
                     <div style={{ display: 'flex', gap: '0.25rem' }}>
                       <button
                         type="button"
@@ -336,9 +358,13 @@ export function SurahReaderPage() {
                     </div>
                   </div>
 
-                  <p className="arabic-text" style={{ margin: '0.35rem 0' }}>
+                  <p className="arabic-text" style={{ margin: '0.5rem 0 0.25rem', color: '#f7f5ef' }}>
                     {ayah.textArabic}
                   </p>
+
+                  <div className="islamic-divider" aria-hidden="true">
+                    <span style={{ fontSize: '0.7rem' }}>✦</span>
+                  </div>
 
                   {preferences.showTransliteration && ayah.transliteration && (
                     <p style={{ margin: 0, fontSize: '0.88rem', fontStyle: 'italic', color: 'var(--text-secondary)' }}>

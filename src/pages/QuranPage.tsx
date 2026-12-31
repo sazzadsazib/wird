@@ -12,6 +12,7 @@ import {
   Search,
   Settings,
 } from 'lucide-react';
+import { IslamicNumberStar } from '../components/IslamicNumberStar';
 import { QuranLoader } from '../components/QuranLoader';
 import { ErrorNotice } from '../components/StateViews';
 import { Aurora } from '../components/reactbits/Aurora';
@@ -371,44 +372,74 @@ export function QuranPage() {
               <SpotlightCard
                 key={surah.number}
                 className={`surah-card${isActive ? ' surah-card--active' : ''}`}
-                spotlightColor="rgba(67, 184, 122, 0.14)"
+                spotlightColor="rgba(230, 198, 117, 0.14)"
               >
                 <Link
                   to={`/quran/${surah.number}`}
-                  className="row-between"
                   style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.8rem',
                     color: 'var(--text-primary)',
                     textDecoration: 'none',
-                    padding: '0.92rem 1.05rem',
+                    padding: '1.05rem 1.15rem',
+                    position: 'relative',
+                    zIndex: 1,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', minWidth: 0 }}>
-                    <span className="surah-num-badge">{surah.number}</span>
-                    <div style={{ minWidth: 0 }}>
-                      <strong
-                        style={{
-                          display: 'block',
-                          fontSize: '0.97rem',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {surah.englishName}
-                      </strong>
-                      <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                        Ayah: {surah.numberOfAyahs} · {revLabel}
-                      </span>
+                  <div className="row-between" style={{ alignItems: 'center', gap: '0.75rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+                      <IslamicNumberStar value={surah.number} size={44} />
+                      <div style={{ minWidth: 0 }}>
+                        <strong
+                          style={{
+                            display: 'block',
+                            fontSize: '1.02rem',
+                            letterSpacing: '-0.01em',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {surah.englishName}
+                        </strong>
+                        <span
+                          style={{
+                            display: 'block',
+                            fontSize: '0.76rem',
+                            color: 'var(--text-secondary)',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {surah.englishNameTranslation}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
-                    <span
-                      className="arabic-inline"
-                      style={{ fontSize: '1.3rem', color: 'var(--accent-gold)' }}
-                    >
+
+                    <span className="surah-arabic-name" style={{ flexShrink: 0 }}>
                       {surah.name}
                     </span>
-                    {isActive && <ChevronRight size={15} color="#43b87a" aria-hidden="true" />}
+                  </div>
+
+                  <div
+                    className="row-between"
+                    style={{
+                      paddingTop: '0.55rem',
+                      borderTop: '1px solid rgba(230, 198, 117, 0.12)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <span className="surah-meta-chip">{revLabel}</span>
+                      <span className="surah-meta-chip">{surah.numberOfAyahs} Ayahs</span>
+                    </div>
+                    <ChevronRight
+                      size={15}
+                      color={isActive ? '#63cf91' : '#e6c675'}
+                      style={{ opacity: isActive ? 1 : 0.7 }}
+                      aria-hidden="true"
+                    />
                   </div>
                 </Link>
               </SpotlightCard>

@@ -13,6 +13,7 @@ import { QiblaPage } from './pages/QiblaPage';
 import { QuranPage } from './pages/QuranPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SourcesPage } from './pages/SourcesPage';
+import { StoriesPage } from './pages/StoriesPage';
 import { SurahReaderPage } from './pages/SurahReaderPage';
 import { TasbihPage } from './pages/TasbihPage';
 import { PreferencesProvider, usePreferences } from './storage/PreferencesProvider';
@@ -34,6 +35,7 @@ function AppRoutes() {
         <Route path="/explore" element={<ExplorePage />} />
         <Route path="/duas" element={<DuaPage />} />
         <Route path="/hadith" element={<HadithPage />} />
+        <Route path="/stories" element={<StoriesPage />} />
         <Route path="/tasbih" element={<TasbihPage />} />
         <Route path="/library" element={<LibraryPage />} />
         <Route path="/prayer-times" element={<PrayerSchedulePage />} />

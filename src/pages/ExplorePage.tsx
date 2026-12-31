@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Clock, Compass, HeartHandshake, Library } from 'lucide-react';
+import { BookMarked, Clock, Compass, HeartHandshake, Library } from 'lucide-react';
 import { AnimatedContent } from '../components/reactbits/AnimatedContent';
 import { BlurText } from '../components/reactbits/BlurText';
 import { SpotlightCard } from '../components/reactbits/SpotlightCard';
 import { useI18n } from '../i18n/I18nProvider';
 
 export function ExplorePage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   const tools = [
     {
@@ -14,24 +14,43 @@ export function ExplorePage() {
       title: t.explore.prayerTitle,
       body: t.explore.prayerBody,
       icon: Clock,
+      badge: t.sources.statusActive,
     },
     {
       to: '/qibla',
       title: t.explore.qiblaTitle,
       body: t.explore.qiblaBody,
       icon: Compass,
+      badge: t.sources.statusActive,
     },
     {
       to: '/duas',
       title: t.explore.duaTitle,
       body: 'Authentic Quranic duas with Arabic, English & Bangla translations and exact Surah:Ayah references.',
       icon: HeartHandshake,
+      badge: t.sources.statusActive,
     },
     {
       to: '/hadith',
       title: t.explore.hadithTitle,
       body: 'Browse 6 major collections in Arabic, English & Bangla with source-supplied grading only.',
       icon: Library,
+      badge: t.sources.statusActive,
+    },
+    {
+      to: '/stories',
+      title:
+        language === 'bn'
+          ? 'ইসলামী গল্প ও ইতিহাস'
+          : language === 'ar'
+            ? 'قصص وتاريخ إسلامي'
+            : 'Stories & History',
+      body:
+        language === 'bn'
+          ? 'গল্পের মাধ্যমে ইসলামী আদব ও ইতিহাস জানুন। (স্পষ্টভাবে উল্লেখিত: এগুলো গল্প, কুরআন বা হাদিস নয়।)'
+          : 'Learn Islamic manners, values, and history through reflective stories (clearly labeled: not Quran or Hadith).',
+      icon: BookMarked,
+      badge: language === 'bn' ? 'গল্প (হাদিস/কুরআন নয়)' : 'Not Quran / Hadith',
     },
   ];
 
@@ -45,7 +64,7 @@ export function ExplorePage() {
       </div>
 
       <div className="grid-2">
-        {tools.map(({ to, title, body, icon: Icon }, index) => (
+        {tools.map(({ to, title, body, icon: Icon, badge }, index) => (
           <AnimatedContent key={to} delayMs={index * 55}>
             <SpotlightCard className="card" style={{ padding: 0, height: '100%' }}>
               <Link
@@ -73,7 +92,7 @@ export function ExplorePage() {
                   >
                     <Icon size={20} aria-hidden="true" />
                   </div>
-                  <span className="badge">{t.sources.statusActive}</span>
+                  <span className={`badge${to === '/stories' ? ' badge-gold' : ''}`}>{badge}</span>
                 </div>
                 <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>{title}</h2>
                 <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>{body}</p>
