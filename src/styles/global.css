@@ -1964,6 +1964,12 @@ html[dir='rtl'] .home-banner__scrim {
   gap: var(--space-4);
 }
 
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
 .row-between {
   display: flex;
   align-items: center;
