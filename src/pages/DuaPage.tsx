@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
   Bookmark,
@@ -23,6 +23,7 @@ import { usePreferences } from '../storage/PreferencesProvider';
 
 export function DuaPage() {
   const { language, t } = useI18n();
+  const location = useLocation();
   const { isBookmarked, toggleBookmark } = usePreferences();
   const [category, setCategory] = useState<DuaReferenceItem['category'] | 'all'>('all');
   const [details, setDetails] = useState<Record<string, DuaDetail>>({});
@@ -67,6 +68,15 @@ export function DuaPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category]);
+
+  useEffect(() => {
+    if (loading || !location.hash) return;
+    const id = location.hash.slice(1);
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [loading, location.hash]);
 
   const getTitle = (item: DuaReferenceItem) => {
     if (language === 'bn') return item.titleBn;
@@ -165,6 +175,7 @@ export function DuaPage() {
           const isPlaying = Boolean(dua && playingId === dua.id);
           return (
             <AnimatedContent key={ref.id} delayMs={Math.min(idx * 45, 220)}>
+              <div id={ref.id} style={{ scrollMarginTop: '1.25rem' }}>
               <SpotlightCard
                 className={`ayah-card${isPlaying ? ' ayah-card--playing' : ''}`}
                 spotlightColor={isPlaying ? 'rgba(242, 221, 162, 0.24)' : 'rgba(202, 232, 212, 0.2)'}
@@ -200,7 +211,16 @@ export function DuaPage() {
                               reference: dua.referenceLabel,
                               label: getTitle(ref),
                               preview: dua.textEnglish.slice(0, 140),
-                              route: '/duas',
+                              route: `/duas#${ref.id}`,
+                              content: {
+                                textArabic: dua.textArabic,
+                                textEnglish: dua.textEnglish,
+                                textBangla: dua.textBangla,
+                                surahNumber: dua.surah,
+                                ayahNumber: dua.ayah,
+                                audioUrl: dua.audioUrl,
+                                sourceNote: `Source: ${dua.referenceLabel} · Saheeh International & Muhiuddin Khan (via AlQuran Cloud)`,
+                              },
                             })
                           }
                           aria-label={saved ? 'Remove bookmark' : 'Save dua'}
@@ -249,6 +269,7 @@ export function DuaPage() {
                   )}
                 </article>
               </SpotlightCard>
+              </div>
             </AnimatedContent>
           );
         })}

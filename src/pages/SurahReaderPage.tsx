@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Bookmark,
@@ -22,6 +22,7 @@ import { usePreferences } from '../storage/PreferencesProvider';
 
 export function SurahReaderPage() {
   const { surahNumber } = useParams<{ surahNumber: string }>();
+  const location = useLocation();
   const num = Number(surahNumber);
   const { t } = useI18n();
   const {
@@ -94,6 +95,15 @@ export function SurahReaderPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [num]);
+
+  useEffect(() => {
+    if (!detail || !location.hash) return;
+    const id = location.hash.slice(1);
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [detail, location.hash]);
 
   const playAyah = (ayah: AyahDetail) => {
     if (playingAyah === ayah.numberInSurah) {
@@ -324,8 +334,12 @@ export function SurahReaderPage() {
               const isPlaying = playingAyah === ayah.numberInSurah;
 
               return (
-                <SpotlightCard
+                <div
                   key={ayah.number}
+                  id={`ayah-${ayah.numberInSurah}`}
+                  style={{ scrollMarginTop: '1.25rem' }}
+                >
+                <SpotlightCard
                   className={`ayah-card${isPlaying ? ' ayah-card--playing' : ''}`}
                   spotlightColor={isPlaying ? 'rgba(242, 221, 162, 0.24)' : 'rgba(202, 232, 212, 0.2)'}
                   style={{ padding: 0 }}
@@ -359,7 +373,18 @@ export function SurahReaderPage() {
                               reference: ref,
                               label: `${detail.surah.englishName} (${detail.surah.number}:${ayah.numberInSurah})`,
                               preview: ayah.textEnglish.slice(0, 140),
-                              route: `/quran/${detail.surah.number}`,
+                              route: `/quran/${detail.surah.number}#ayah-${ayah.numberInSurah}`,
+                              content: {
+                                textArabic: ayah.textArabic,
+                                textEnglish: ayah.textEnglish,
+                                textBangla: ayah.textBangla,
+                                transliteration: ayah.transliteration,
+                                surahNumber: detail.surah.number,
+                                surahName: detail.surah.englishName,
+                                ayahNumber: ayah.numberInSurah,
+                                audioUrl: ayah.audioUrl,
+                                sourceNote: `Sources: ${detail.englishEdition} · ${detail.banglaEdition} · Audio: Mishary Alafasy`,
+                              },
                             })
                           }
                           aria-label={saved ? `Remove bookmark ${ref}` : `Bookmark ${ref}`}
@@ -414,6 +439,7 @@ export function SurahReaderPage() {
                     )}
                   </article>
                 </SpotlightCard>
+                </div>
               );
             })}
           </div>

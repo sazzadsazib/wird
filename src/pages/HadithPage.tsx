@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Bookmark,
@@ -23,10 +23,18 @@ import { usePreferences } from '../storage/PreferencesProvider';
 export function HadithPage() {
   const { t } = useI18n();
   const { isBookmarked, toggleBookmark } = usePreferences();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [collectionId, setCollectionId] = useState(HADITH_COLLECTIONS[0].id);
-  const [hadithNumber, setHadithNumber] = useState(1);
-  const [inputNum, setInputNum] = useState('1');
+  const initialColParam = searchParams.get('collection');
+  const initialCol = HADITH_COLLECTIONS.some((c) => c.id === initialColParam)
+    ? (initialColParam as string)
+    : HADITH_COLLECTIONS[0].id;
+  const parsedNum = Number.parseInt(searchParams.get('number') ?? '', 10);
+  const initialNum = !Number.isNaN(parsedNum) && parsedNum > 0 ? parsedNum : 1;
+
+  const [collectionId, setCollectionId] = useState(initialCol);
+  const [hadithNumber, setHadithNumber] = useState(initialNum);
+  const [inputNum, setInputNum] = useState(String(initialNum));
   const [item, setItem] = useState<HadithItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,10 +64,12 @@ export function HadithPage() {
     void load(collectionId, hadithNumber);
   }, [collectionId, hadithNumber]);
 
-  const jumpTo = (num: number) => {
+  const jumpTo = (num: number, nextCol?: string) => {
     const safe = Math.max(1, num);
+    const col = nextCol ?? collectionId;
     setHadithNumber(safe);
     setInputNum(String(safe));
+    setSearchParams({ collection: col, number: String(safe) }, { replace: true });
   };
 
   const copyHadith = async () => {
@@ -120,7 +130,7 @@ export function HadithPage() {
               value={collectionId}
               onChange={(e) => {
                 setCollectionId(e.target.value);
-                jumpTo(1);
+                jumpTo(1, e.target.value);
               }}
             >
               {HADITH_COLLECTIONS.map((c) => (
@@ -250,7 +260,18 @@ export function HadithPage() {
                         reference: `${item.collectionName} #${item.hadithNumber}`,
                         label: `${item.collectionName} #${item.hadithNumber}`,
                         preview: (item.textEnglish || item.textBangla).slice(0, 140),
-                        route: '/hadith',
+                        route: `/hadith?collection=${encodeURIComponent(item.collectionId)}&number=${item.hadithNumber}`,
+                        content: {
+                          textArabic: item.textArabic,
+                          textEnglish: item.textEnglish,
+                          textBangla: item.textBangla,
+                          collectionId: item.collectionId,
+                          collectionName: item.collectionName,
+                          hadithNumber: item.hadithNumber,
+                          sectionNumber: item.sectionNumber,
+                          grades: item.grades,
+                          sourceNote: 'Source: fawazahmed0/hadith-api (via jsDelivr CDN). Grading can differ between scholars and editions; Wird displays only what the edition supplies.',
+                        },
                       })
                     }
                     aria-label={saved ? 'Remove bookmark' : 'Save hadith'}

@@ -86,6 +86,23 @@ export interface TasbihCounter {
   updatedAt: string;
 }
 
+export interface BookmarkSnapshot {
+  textArabic?: string;
+  textEnglish?: string;
+  textBangla?: string;
+  transliteration?: string;
+  collectionId?: string;
+  collectionName?: string;
+  hadithNumber?: number;
+  sectionNumber?: number;
+  grades?: HadithGrade[];
+  surahNumber?: number;
+  surahName?: string;
+  ayahNumber?: number;
+  audioUrl?: string;
+  sourceNote?: string;
+}
+
 export interface Bookmark {
   id: string;
   type: 'quran' | 'dua' | 'hadith';
@@ -95,6 +112,7 @@ export interface Bookmark {
   preview?: string;
   route: string;
   savedAt: string;
+  content?: BookmarkSnapshot;
 }
 
 export interface ReadingProgress {

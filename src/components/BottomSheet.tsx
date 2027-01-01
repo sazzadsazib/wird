@@ -86,6 +86,7 @@ export function BottomSheet({
   if (!rendered) return null;
 
   const handleDragStart = (event: PointerEvent<HTMLDivElement>) => {
+    if (window.innerWidth >= 768) return;
     if ((event.target as HTMLElement).closest('button, a')) return;
     dragStartY.current = event.clientY;
     event.currentTarget.setPointerCapture(event.pointerId);

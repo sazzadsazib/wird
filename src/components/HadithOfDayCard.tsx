@@ -378,7 +378,18 @@ export function HadithOfDayCard() {
                         reference: `${hadith.collectionName} #${hadith.hadithNumber}`,
                         label: `${hadith.collectionName} #${hadith.hadithNumber}`,
                         preview: displayTranslation.slice(0, 140),
-                        route: '/hadith',
+                        route: `/hadith?collection=${encodeURIComponent(hadith.collectionId)}&number=${hadith.hadithNumber}`,
+                        content: {
+                          textArabic: hadith.textArabic,
+                          textEnglish: hadith.textEnglish,
+                          textBangla: hadith.textBangla,
+                          collectionId: hadith.collectionId,
+                          collectionName: hadith.collectionName,
+                          hadithNumber: hadith.hadithNumber,
+                          sectionNumber: hadith.sectionNumber,
+                          grades: hadith.grades,
+                          sourceNote: 'Source: fawazahmed0/hadith-api (via jsDelivr CDN). Grading can differ between scholars and editions; Wird displays only what the edition supplies.',
+                        },
                       })
                     }
                     aria-label={saved ? 'Remove bookmark' : 'Save hadith'}
@@ -460,7 +471,18 @@ export function HadithOfDayCard() {
                         reference: `${hadith.collectionName} #${hadith.hadithNumber}`,
                         label: `${hadith.collectionName} #${hadith.hadithNumber}`,
                         preview: displayTranslation.slice(0, 140),
-                        route: '/hadith',
+                        route: `/hadith?collection=${encodeURIComponent(hadith.collectionId)}&number=${hadith.hadithNumber}`,
+                        content: {
+                          textArabic: hadith.textArabic,
+                          textEnglish: hadith.textEnglish,
+                          textBangla: hadith.textBangla,
+                          collectionId: hadith.collectionId,
+                          collectionName: hadith.collectionName,
+                          hadithNumber: hadith.hadithNumber,
+                          sectionNumber: hadith.sectionNumber,
+                          grades: hadith.grades,
+                          sourceNote: 'Source: fawazahmed0/hadith-api (via jsDelivr CDN). Grading can differ between scholars and editions; Wird displays only what the edition supplies.',
+                        },
                       })
                     }
                     aria-label={saved ? 'Remove bookmark' : 'Save hadith'}

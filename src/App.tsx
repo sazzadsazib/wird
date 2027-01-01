@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
 import { I18nProvider } from './i18n/I18nProvider';
@@ -17,6 +18,15 @@ import { StoriesPage } from './pages/StoriesPage';
 import { SurahReaderPage } from './pages/SurahReaderPage';
 import { TasbihPage } from './pages/TasbihPage';
 import { PreferencesProvider, usePreferences } from './storage/PreferencesProvider';
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname, hash]);
+  return null;
+}
 
 function AppRoutes() {
   const { preferences } = usePreferences();
@@ -53,6 +63,7 @@ export function App() {
     <PreferencesProvider>
       <I18nProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <AppRoutes />
           <PwaUpdatePrompt />
         </BrowserRouter>

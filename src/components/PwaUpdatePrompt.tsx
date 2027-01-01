@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { RefreshCw, CheckCircle2, X } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
@@ -17,30 +18,16 @@ export function PwaUpdatePrompt() {
     },
   });
 
+  useEffect(() => {
+    if (!offlineReady || needRefresh) return;
+    const id = window.setTimeout(() => setOfflineReady(false), 4500);
+    return () => window.clearTimeout(id);
+  }, [offlineReady, needRefresh, setOfflineReady]);
+
   if (!offlineReady && !needRefresh) return null;
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      style={{
-        position: 'fixed',
-        insetInlineEnd: '1rem',
-        bottom: 'calc(5.25rem + env(safe-area-inset-bottom))',
-        zIndex: 80,
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.65rem',
-        padding: '0.7rem 0.95rem',
-        borderRadius: '0.95rem',
-        background: 'var(--bg-hero)',
-        color: '#f7f5ef',
-        border: '1px solid rgba(213, 184, 116, 0.4)',
-        boxShadow: '0 12px 28px rgba(0, 0, 0, 0.28)',
-        fontSize: '0.85rem',
-        maxWidth: 'calc(100vw - 2rem)',
-      }}
-    >
+    <div role="status" aria-live="polite" className="pwa-toast">
       {needRefresh ? (
         <>
           <RefreshCw size={16} color="#d5b874" aria-hidden="true" />
