@@ -24,6 +24,7 @@ import { SurahReaderPage } from './pages/SurahReaderPage';
 import { TasbihPage } from './pages/TasbihPage';
 import { TrackerPage } from './pages/TrackerPage';
 import { PreferencesProvider, usePreferences } from './storage/PreferencesProvider';
+import { QuranPlayerProvider } from './storage/QuranPlayerProvider';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -74,11 +75,13 @@ export function App() {
   return (
     <PreferencesProvider>
       <I18nProvider>
-        <BrowserRouter>
-          <ScrollToTop />
-          <AppRoutes />
-          <PwaUpdatePrompt />
-        </BrowserRouter>
+        <QuranPlayerProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <AppRoutes />
+            <PwaUpdatePrompt />
+          </BrowserRouter>
+        </QuranPlayerProvider>
       </I18nProvider>
     </PreferencesProvider>
   );

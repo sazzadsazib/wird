@@ -20,6 +20,7 @@ import {
   Zap,
   ChevronRight,
 } from 'lucide-react';
+import { HadithFolderWidget } from '../components/HadithFolderWidget';
 import { HadithOfDayCard } from '../components/HadithOfDayCard';
 import { AnimatedContent } from '../components/reactbits/AnimatedContent';
 import { AnimatedList } from '../components/reactbits/AnimatedList';
@@ -488,6 +489,9 @@ export function HomePage() {
           </div>
         </ReflectiveCard>
       </div>
+
+      {/* Interactive React Bits Folder: 3 random verified Hadiths + Shuffle */}
+      <HadithFolderWidget />
 
       {/* Quick Actions — Horizontal Tinted Pill Cards matching reference */}
       <AnimatedContent delayMs={60}>

@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useI18n } from '../i18n/I18nProvider';
 import { BrandMark } from './BrandMark';
+import { MorphingQuranPlayer } from './MorphingQuranPlayer';
 import { OfflineBanner } from './StateViews';
 
 interface NavEntry {
@@ -210,12 +211,15 @@ export function AppShell() {
         </svg>
       </aside>
 
-      <main className="app-main">
+      <main className="app-main" style={{ paddingBottom: 'calc(var(--nav-height) + 6.5rem + env(safe-area-inset-bottom))' }}>
         <div className="page-container">
           <OfflineBanner />
           <Outlet />
         </div>
       </main>
+
+      {/* Morphing Dock Quran Audio Player */}
+      <MorphingQuranPlayer />
 
       {/* Mobile Floating Bottom Pill Nav + More Drawer trigger */}
       <nav className="bottom-nav" aria-label="Primary navigation">

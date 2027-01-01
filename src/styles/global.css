@@ -977,6 +977,205 @@ html[dir='rtl'] .home-banner__scrim {
   color: #f7f5ef;
 }
 
+/* Morphing Dock Quran Player */
+.morph-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(5.2rem + env(safe-area-inset-bottom));
+  width: min(calc(100vw - 1.5rem), 28rem);
+  z-index: 55;
+  border-radius: 1.85rem;
+  background: linear-gradient(155deg, rgba(10, 34, 24, 0.94) 0%, rgba(6, 22, 16, 0.96) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(185, 154, 91, 0.32);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(242, 221, 162, 0.14);
+  padding: 0.48rem 0.6rem;
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-dock--expanded {
+  width: min(calc(100vw - 1.5rem), 34rem);
+  border-radius: 1.35rem;
+  padding: 0.75rem 0.95rem 0.95rem;
+}
+
+@media (min-width: 960px) {
+  .morph-dock {
+    left: calc(50% + var(--sidebar-width) / 2);
+    bottom: 1.15rem;
+  }
+}
+
+.morph-dock__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.morph-dock__info {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0.2rem 0.25rem;
+  text-align: start;
+}
+
+.morph-dock__orb {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #278058, #175238);
+  color: #f7f5ef;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(242, 221, 162, 0.28);
+}
+
+.morph-dock__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.morph-dock__meta strong {
+  font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f7f5ef;
+}
+
+.morph-dock__meta span {
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
+
+.morph-dock__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.morph-icon-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.morph-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f7f5ef;
+}
+
+.morph-play-btn {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(242, 221, 162, 0.45);
+  background: linear-gradient(135deg, #2fa06c, #1a6644);
+  color: #f7f5ef;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.morph-dock__body {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(214, 232, 213, 0.14);
+}
+
+.morph-range {
+  width: 100%;
+  accent-color: #e6c675;
+  cursor: pointer;
+}
+
+.morph-dock-restore {
+  position: fixed;
+  inset-inline-end: 1rem;
+  bottom: calc(5.2rem + env(safe-area-inset-bottom));
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(230, 198, 117, 0.35);
+  background: rgba(10, 34, 24, 0.92);
+  color: #f2dda2;
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+@media (min-width: 960px) {
+  .morph-dock-restore {
+    bottom: 1.15rem;
+  }
+}
+
+.morph-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.morph-eq i {
+  display: block;
+  width: 2.5px;
+  border-radius: 2px;
+  background: #f2dda2;
+  animation: morph-eq-bar 0.9s ease-in-out infinite alternate;
+}
+
+.morph-eq i:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+
+.morph-eq i:nth-child(2) {
+  height: 11px;
+  animation-delay: 0.2s;
+}
+
+.morph-eq i:nth-child(3) {
+  height: 8px;
+  animation-delay: 0.4s;
+}
+
+@keyframes morph-eq-bar {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 [data-theme='dark'] .sidebar-silhouette {
   color: #020805 !important;
   opacity: 0.65;
