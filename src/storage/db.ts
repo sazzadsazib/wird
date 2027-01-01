@@ -1,4 +1,5 @@
 import type { TasbihCounter, UserPreferences, WirdLocalData } from '../domain/types';
+import { ZIKR_SUGGESTIONS } from '../domain/zikrCatalog';
 
 export const STORAGE_KEY = 'wird_local_data_v1';
 export const SCHEMA_VERSION = 1;
@@ -52,22 +53,37 @@ export function createDefaultTasbihCounters(): TasbihCounter[] {
     {
       id: 'subhanallah',
       label: 'SubhanAllah',
+      arabic: 'سُبْحَانَ ٱللَّهِ',
+      transliteration: 'SubhanAllah',
+      meaningEn: 'Glory be to Allah',
+      meaningBn: 'আল্লাহ পবিত্র ও মহান',
       count: 0,
       target: 33,
+      pinned: true,
       updatedAt: now,
     },
     {
       id: 'alhamdulillah',
       label: 'Alhamdulillah',
+      arabic: 'ٱلْحَمْدُ لِلَّهِ',
+      transliteration: 'Alhamdulillah',
+      meaningEn: 'All praise is due to Allah',
+      meaningBn: 'সকল প্রশংসা আল্লাহর জন্য',
       count: 0,
       target: 33,
+      pinned: true,
       updatedAt: now,
     },
     {
       id: 'allahuakbar',
       label: 'Allahu Akbar',
+      arabic: 'ٱللَّهُ أَكْبَرُ',
+      transliteration: 'Allahu Akbar',
+      meaningEn: 'Allah is the Greatest',
+      meaningBn: 'আল্লাহ সর্বশ্রেষ্ঠ',
       count: 0,
       target: 34,
+      pinned: true,
       updatedAt: now,
     },
   ];
@@ -117,7 +133,17 @@ export function loadLocalData(): WirdLocalData {
       },
       tasbihCounters:
         Array.isArray(parsed.tasbihCounters) && parsed.tasbihCounters.length > 0
-          ? parsed.tasbihCounters
+          ? parsed.tasbihCounters.map((counter) => {
+              const preset = ZIKR_SUGGESTIONS.find((z) => z.id === counter.id);
+              return {
+                ...counter,
+                arabic: counter.arabic ?? preset?.arabic,
+                transliteration: counter.transliteration ?? preset?.transliteration,
+                meaningEn: counter.meaningEn ?? preset?.meaningEn,
+                meaningBn: counter.meaningBn ?? preset?.meaningBn,
+                pinned: counter.pinned ?? true,
+              };
+            })
           : defaults.tasbihCounters,
       bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
       readingProgress: parsed.readingProgress ?? null,

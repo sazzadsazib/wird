@@ -81,8 +81,13 @@ export interface PrayerSchedule {
 export interface TasbihCounter {
   id: string;
   label: string;
+  arabic?: string;
+  transliteration?: string;
+  meaningEn?: string;
+  meaningBn?: string;
   count: number;
   target: number | null;
+  pinned?: boolean;
   updatedAt: string;
 }
 
