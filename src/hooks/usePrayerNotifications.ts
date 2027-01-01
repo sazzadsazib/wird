@@ -5,6 +5,11 @@ import { usePreferences } from '../storage/PreferencesProvider';
 
 const NOTIFIED_KEY = 'wird_notified_prayers_v1';
 
+export interface NotificationSendResult {
+  ok: boolean;
+  reason?: string;
+}
+
 function readNotifiedSet(): Set<string> {
   try {
     const raw = window.localStorage.getItem(NOTIFIED_KEY);
@@ -18,7 +23,6 @@ function readNotifiedSet(): Set<string> {
 
 function saveNotifiedSet(set: Set<string>): void {
   try {
-    // Keep only last 40 keys to avoid unbounded growth
     const arr = Array.from(set).slice(-40);
     window.localStorage.setItem(NOTIFIED_KEY, JSON.stringify(arr));
   } catch {
@@ -26,40 +30,63 @@ function saveNotifiedSet(set: Set<string>): void {
   }
 }
 
-export async function sendBrowserNotification(title: string, body: string): Promise<boolean> {
+export async function sendBrowserNotification(
+  title: string,
+  body: string
+): Promise<NotificationSendResult> {
   if (typeof window === 'undefined' || typeof Notification === 'undefined') {
-    return false;
+    return { ok: false, reason: 'This browser does not support desktop/web notifications.' };
+  }
+  if (Notification.permission === 'denied') {
+    return {
+      ok: false,
+      reason: 'Notifications are blocked in your browser/site settings. Allow them from the address bar lock icon.',
+    };
   }
   if (Notification.permission !== 'granted') {
-    return false;
+    return { ok: false, reason: 'Notification permission has not been granted yet.' };
+  }
+
+  // Prefer classic Notification API first when page is visible (works reliably on localhost + desktop)
+  try {
+    const n = new Notification(title, {
+      body,
+      icon: '/icons/icon-192x192.png',
+      tag: `wird-${title}`,
+    });
+    n.onclick = () => {
+      window.focus();
+      n.close();
+    };
+    return { ok: true };
+  } catch {
+    // Fall through to Service Worker showNotification (required on Android Chrome)
   }
 
   try {
     if ('serviceWorker' in navigator) {
       const reg = await navigator.serviceWorker.getRegistration();
-      if (reg) {
+      if (reg && reg.active) {
         await reg.showNotification(title, {
           body,
           icon: '/icons/icon-192x192.png',
           badge: '/icons/icon-192x192.png',
           tag: `wird-${title}`,
         });
-        return true;
+        return { ok: true };
       }
     }
   } catch {
-    // Fallback to classic Notification API
+    return {
+      ok: false,
+      reason: 'Could not display notification. Check OS Focus/Do Not Disturb and browser notification settings.',
+    };
   }
 
-  try {
-    new Notification(title, {
-      body,
-      icon: '/icons/icon-192x192.png',
-    });
-    return true;
-  } catch {
-    return false;
-  }
+  return {
+    ok: false,
+    reason: 'Notification service worker is not active yet. Reload once and try again.',
+  };
 }
 
 export function usePrayerNotifications(): void {
@@ -86,8 +113,8 @@ export function usePrayerNotifications(): void {
       for (const item of schedule.items) {
         if (!preferences.notifications.perPrayer[item.name]) continue;
         const diffMs = now.getTime() - item.time.getTime();
-        // Trigger within a 2-minute window after prayer time starts
-        if (diffMs >= 0 && diffMs < 2 * 60 * 1000) {
+        // Fire within a 3-minute window after prayer time starts
+        if (diffMs >= 0 && diffMs < 3 * 60 * 1000) {
           const id = `${dateKey}:${item.name}`;
           if (!notified.has(id)) {
             notified.add(id);
@@ -106,7 +133,7 @@ export function usePrayerNotifications(): void {
     };
 
     checkAndNotify();
-    const timer = window.setInterval(checkAndNotify, 20000);
+    const timer = window.setInterval(checkAndNotify, 15000);
     return () => window.clearInterval(timer);
   }, [preferences.location, preferences.prayerSettings, preferences.notifications, t, formatTime]);
 }

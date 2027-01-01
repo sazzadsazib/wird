@@ -21,6 +21,7 @@ import type { AyahDetail, ReciterId, SurahDetail } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { fetchSurahDetail } from '../services/quranApi';
 import { usePreferences } from '../storage/PreferencesProvider';
+import { useQuranPlayer } from '../storage/QuranPlayerProvider';
 
 type RepeatMode = '1x' | '3x' | 'inf';
 
@@ -42,13 +43,12 @@ export function SurahReaderPage() {
   const [fromCache, setFromCache] = useState(false);
   const [showEn, setShowEn] = useState(true);
   const [showBn, setShowBn] = useState(true);
-  const [playingAyah, setPlayingAyah] = useState<number | null>(null);
   const [repeatMode, setRepeatMode] = useState<RepeatMode>('1x');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [scrollPct, setScrollPct] = useState(0);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const repeatCountRef = useRef(0);
+  const player = useQuranPlayer();
 
   const reciterId: ReciterId = preferences.reciterId ?? 'ar.alafasy';
   const activeReciter = RECITERS.find((r) => r.id === reciterId) ?? RECITERS[0];
@@ -99,16 +99,13 @@ export function SurahReaderPage() {
 
   useEffect(() => {
     void load();
-    return () => {
-      audioRef.current?.pause();
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [num]);
 
   const playAyah = (ayah: AyahDetail, isRepeat = false) => {
-    if (!isRepeat && playingAyah === ayah.numberInSurah) {
-      audioRef.current?.pause();
-      setPlayingAyah(null);
+    const url = buildAyahAudioUrl(reciterId, ayah.number);
+    if (!isRepeat && player.playing && player.activeUrl === url) {
+      player.pause();
       return;
     }
 
@@ -116,35 +113,35 @@ export function SurahReaderPage() {
       repeatCountRef.current = 0;
     }
 
-    if (!audioRef.current) {
-      audioRef.current = new Audio();
-    }
-    const audio = audioRef.current;
-    audio.src = buildAyahAudioUrl(reciterId, ayah.number);
-    audio.onended = () => {
-      if (repeatMode === 'inf') {
-        playAyah(ayah, true);
-        return;
+    player.playCustomUrl(
+      url,
+      {
+        title: detail
+          ? `${detail.surah.englishName} (${detail.surah.number}:${ayah.numberInSurah})`
+          : `Ayah ${ayah.numberInSurah}`,
+        subtitle: activeReciter.name,
+        surahNumber: detail?.surah.number,
+        ayahNumber: ayah.numberInSurah,
+      },
+      () => {
+        if (repeatMode === 'inf') {
+          playAyah(ayah, true);
+          return;
+        }
+        if (repeatMode === '3x' && repeatCountRef.current < 2) {
+          repeatCountRef.current += 1;
+          playAyah(ayah, true);
+          return;
+        }
+        if (!detail) {
+          return;
+        }
+        const next = detail.ayahs.find((a) => a.numberInSurah === ayah.numberInSurah + 1);
+        if (next) {
+          playAyah(next, false);
+        }
       }
-      if (repeatMode === '3x' && repeatCountRef.current < 2) {
-        repeatCountRef.current += 1;
-        playAyah(ayah, true);
-        return;
-      }
-      if (!detail) {
-        setPlayingAyah(null);
-        return;
-      }
-      const next = detail.ayahs.find((a) => a.numberInSurah === ayah.numberInSurah + 1);
-      if (next) {
-        playAyah(next, false);
-      } else {
-        setPlayingAyah(null);
-      }
-    };
-    audio.onerror = () => setPlayingAyah(null);
-    void audio.play().catch(() => setPlayingAyah(null));
-    setPlayingAyah(ayah.numberInSurah);
+    );
 
     if (detail) {
       setReadingProgress({
@@ -398,7 +395,8 @@ export function SurahReaderPage() {
               const ref = `Quran ${detail.surah.number}:${ayah.numberInSurah}`;
               const bookmarkId = `quran:${detail.surah.number}:${ayah.numberInSurah}`;
               const saved = isBookmarked(bookmarkId);
-              const isPlaying = playingAyah === ayah.numberInSurah;
+              const ayahAudioUrl = buildAyahAudioUrl(reciterId, ayah.number);
+              const isPlaying = player.playing && player.activeUrl === ayahAudioUrl;
 
               return (
                 <article

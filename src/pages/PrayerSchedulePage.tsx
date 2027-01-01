@@ -1,27 +1,76 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Bell, BellOff, MapPin } from 'lucide-react';
-import { AnimatedList } from '../components/reactbits/AnimatedList';
+import {
+  ArrowLeft,
+  Bell,
+  BellOff,
+  Calendar,
+  Info,
+  List,
+  MapPin,
+  Moon,
+  Settings,
+  SlidersHorizontal,
+  Sun,
+  Sunrise,
+  Sunset,
+} from 'lucide-react';
+import { CustomSelect } from '../components/CustomSelect';
 import { BlurText } from '../components/reactbits/BlurText';
 import { ASR_METHODS, PRAYER_METHODS } from '../domain/prayerMethods';
-import { sendBrowserNotification } from '../hooks/usePrayerNotifications';
 import {
   calculatePrayerSchedule,
   calculateWeeklyPrayerSchedule,
 } from '../domain/prayerSchedule';
 import type { AsrMethodId, CalculationMethodId, PrayerName } from '../domain/types';
+import { sendBrowserNotification } from '../hooks/usePrayerNotifications';
 import { useI18n } from '../i18n/I18nProvider';
 import { usePreferences } from '../storage/PreferencesProvider';
 
 const ADJUSTABLE_PRAYERS: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
+function PrayerRowIcon({ name }: { name: PrayerName }) {
+  const icon = (() => {
+    switch (name) {
+      case 'fajr':
+        return <Sunrise size={16} color="#E6B85C" aria-hidden="true" />;
+      case 'sunrise':
+        return <Sunrise size={16} color="#F2C96B" aria-hidden="true" />;
+      case 'dhuhr':
+        return <Sun size={16} color="#F0B429" aria-hidden="true" />;
+      case 'asr':
+        return <Sun size={16} color="#E5A24C" aria-hidden="true" />;
+      case 'maghrib':
+        return <Sunset size={16} color="#E06D4A" aria-hidden="true" />;
+      case 'isha':
+        return <Moon size={16} color="#7DAEF5" aria-hidden="true" />;
+    }
+  })();
+
+  const bgMap: Record<PrayerName, string> = {
+    fajr: 'rgba(230, 184, 92, 0.14)',
+    sunrise: 'rgba(242, 201, 107, 0.14)',
+    dhuhr: 'rgba(240, 180, 41, 0.14)',
+    asr: 'rgba(229, 162, 76, 0.14)',
+    maghrib: 'rgba(224, 109, 74, 0.15)',
+    isha: 'rgba(125, 174, 245, 0.15)',
+  };
+
+  return (
+    <span className="prayer-icon-circle" style={{ backgroundColor: bgMap[name] }}>
+      {icon}
+    </span>
+  );
+}
+
 export function PrayerSchedulePage() {
-  const { t, locale, formatTime, formatDate } = useI18n();
+  const { t, locale, language, formatTime, formatDate } = useI18n();
   const { preferences, updatePreferences } = usePreferences();
   const [view, setView] = useState<'today' | 'week'>('today');
   const [notifStatus, setNotifStatus] = useState<string>(() =>
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
   );
+  const [notifFeedback, setNotifFeedback] = useState<string | null>(null);
 
   const today = useMemo(() => new Date(), []);
   const schedule = useMemo(
@@ -37,8 +86,10 @@ export function PrayerSchedulePage() {
   const selectedAsr = ASR_METHODS.find((a) => a.id === preferences.prayerSettings.asrMethod);
 
   const requestNotificationPermission = async () => {
+    setNotifFeedback(null);
     if (typeof Notification === 'undefined') {
       setNotifStatus('unsupported');
+      setNotifFeedback('This browser does not support notifications.');
       return;
     }
     try {
@@ -49,9 +100,21 @@ export function PrayerSchedulePage() {
           ...prev,
           notifications: { ...prev.notifications, enabled: true },
         }));
+        const res = await sendBrowserNotification(
+          'Wird — Notifications Enabled',
+          `Prayer alerts are now active for ${preferences.location.label}.`
+        );
+        setNotifFeedback(
+          res.ok ? 'Enabled and test notification sent.' : (res.reason ?? 'Could not send test notification.')
+        );
+      } else if (permission === 'denied') {
+        setNotifFeedback(
+          'Notifications are blocked by the browser. Click the address bar lock icon to allow notifications.'
+        );
       }
     } catch {
       setNotifStatus('denied');
+      setNotifFeedback('Permission request failed. Check your browser site settings.');
     }
   };
 
@@ -60,115 +123,232 @@ export function PrayerSchedulePage() {
       date
     );
 
+  const quoteText =
+    language === 'bn'
+      ? '“নামাজই শান্তির পথ”'
+      : language === 'ar'
+        ? '«الصلاة طريق السكينة»'
+        : '“Prayer is the path to peace”';
+
   return (
     <>
-      <div className="stack-sm">
-        <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.85rem' }}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          <span>{t.nav.home}</span>
-        </Link>
-        <div className="page-header">
-          <h1 className="page-title">
-            <BlurText text={t.prayerPage.title} />
-          </h1>
-          <p className="page-subtitle">{t.prayerPage.subtitle}</p>
-        </div>
-      </div>
+      {/* Seamless Atmospheric Mosque Cover Header */}
+      <header className="home-cover-wrap" style={{ paddingBottom: '1.35rem' }}>
+        <img
+          src="/images/mosque-banner.jpg"
+          alt=""
+          aria-hidden="true"
+          className="home-cover-bg"
+        />
+        <div className="home-cover-fade" aria-hidden="true" />
 
-      {/* View Switch */}
-      <div style={{ display: 'flex', gap: '0.5rem' }}>
-        <button
-          type="button"
-          className={`btn ${view === 'today' ? 'btn-primary' : 'btn-secondary'}`}
-          onClick={() => setView('today')}
-        >
-          {t.home.todaySchedule}
-        </button>
-        <button
-          type="button"
-          className={`btn ${view === 'week' ? 'btn-primary' : 'btn-secondary'}`}
-          onClick={() => setView('week')}
-        >
-          7-Day View
-        </button>
-      </div>
-
-      {view === 'today' ? (
-        <section className="card stack-md">
-          <div className="row-between" style={{ flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600 }}>
-              <MapPin size={16} color="var(--accent-gold)" aria-hidden="true" />
-              <span>{preferences.location.label}</span>
+        <div className="home-cover-inner">
+          <div className="row-between" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <div className="stack-sm" style={{ gap: '0.3rem' }}>
+              <Link
+                to="/"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  fontSize: '0.84rem',
+                  color: '#d8e6d7',
+                }}
+              >
+                <ArrowLeft size={15} aria-hidden="true" />
+                <span>{t.nav.home}</span>
+              </Link>
+              <h1
+                style={{
+                  margin: 0,
+                  fontSize: 'clamp(1.6rem, 3.2vw, 2.15rem)',
+                  fontWeight: 700,
+                  color: '#f7f5ef',
+                }}
+              >
+                <BlurText text={t.prayerPage.title} />
+              </h1>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'rgba(220,232,218,0.85)' }}>
+                {t.prayerPage.subtitle}
+              </p>
             </div>
-            <span className="badge">{formatDate(today)}</span>
+
+            <Link
+              to="/settings"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                padding: '0.48rem 0.95rem',
+                borderRadius: '9999px',
+                border: '1px solid rgba(185,224,198,0.28)',
+                backgroundColor: 'rgba(8, 28, 20, 0.72)',
+                backdropFilter: 'blur(8px)',
+                color: '#f2f7f2',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              <MapPin size={14} color="#63cf91" aria-hidden="true" />
+              <span>{preferences.location.label}</span>
+            </Link>
           </div>
 
-          <AnimatedList
-            items={schedule.items}
-            getKey={(item) => item.name}
-            staggerMs={40}
-            renderItem={(item) => {
-              const notifOn =
-                preferences.notifications.enabled && preferences.notifications.perPrayer[item.name];
-              return (
-                <div
-                  className="row-between"
-                  style={{
-                    padding: '0.85rem 1rem',
-                    borderRadius: 'var(--radius-sm)',
-                    backgroundColor: item.isNext ? 'var(--bg-accent-soft)' : 'var(--bg-muted)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <span style={{ fontWeight: item.isNext ? 700 : 500 }}>
-                      {t.prayers[item.name]}
-                    </span>
-                    {item.isNext && <span className="badge">{t.home.nextPrayer}</span>}
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <strong style={{ fontSize: '1.05rem', fontVariantNumeric: 'tabular-nums' }}>
-                      {formatTime(item.time)}
-                    </strong>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      style={{ minHeight: '2rem', padding: '0 0.45rem' }}
-                      aria-label={`Toggle ${t.prayers[item.name]} notification preference`}
-                      onClick={() =>
-                        updatePreferences((prev) => ({
-                          ...prev,
-                          notifications: {
-                            ...prev.notifications,
-                            perPrayer: {
-                              ...prev.notifications.perPrayer,
-                              [item.name]: !prev.notifications.perPrayer[item.name],
-                            },
-                          },
-                        }))
-                      }
-                    >
-                      {notifOn ? (
-                        <Bell size={16} color="var(--accent-primary)" aria-hidden="true" />
-                      ) : (
-                        <BellOff size={16} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              );
-            }}
-          />
+          <div className="prayer-hero-toggle">
+            <button
+              type="button"
+              className={`prayer-tab-pill${view === 'today' ? ' active' : ''}`}
+              onClick={() => setView('today')}
+            >
+              <Calendar size={15} aria-hidden="true" />
+              <span>{t.home.todaySchedule}</span>
+            </button>
+            <button
+              type="button"
+              className={`prayer-tab-pill${view === 'week' ? ' active' : ''}`}
+              onClick={() => setView('week')}
+            >
+              <span>7-Day View</span>
+            </button>
+          </div>
+        </div>
+      </header>
 
-          <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-            <p className="field-hint" style={{ margin: 0 }}>
-              {t.prayerPage.timezoneLabel}: <strong>{schedule.timezone}</strong>
-            </p>
+      {/* Main Prayer Schedule Card (matching HomePage cards) */}
+      {view === 'today' ? (
+        <section className="card stack-md" style={{ padding: '1.35rem 1.45rem' }}>
+          <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.6rem', paddingBottom: '0.85rem', borderBottom: '1px solid var(--border-subtle)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+              <MapPin size={17} color="#e6f5ea" aria-hidden="true" />
+              <strong style={{ fontSize: '1.05rem' }}>{preferences.location.label}</strong>
+              <span className="badge" style={{ fontSize: '0.72rem' }}>
+                {language === 'bn' ? 'সক্রিয় অবস্থান' : 'Active location'}
+              </span>
+            </div>
+
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                fontSize: '0.84rem',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <Calendar size={14} color="#63cf91" aria-hidden="true" />
+              <span>{formatDate(today)}</span>
+            </span>
+          </div>
+
+          <div className="prayer-main-grid">
+            {/* Circular Glowing Mosque Portal */}
+            <div className="prayer-mosque-portal">
+              <img
+                src="/images/prayer-mosque-circle.jpg"
+                alt="Glowing emerald mosque silhouette emblem"
+              />
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '0.92rem',
+                  fontWeight: 600,
+                  color: '#d8e6d7',
+                  fontFamily: language === 'bn' ? 'var(--font-bengali)' : 'var(--font-sans)',
+                }}
+              >
+                {quoteText}
+              </p>
+              <span style={{ fontSize: '0.75rem', color: 'rgba(140, 224, 173, 0.65)' }}>✦</span>
+            </div>
+
+            {/* Prayer Rows matching HomePage */}
+            <div className="stack-sm">
+              {schedule.items.map((item) => {
+                const notifOn =
+                  preferences.notifications.enabled && preferences.notifications.perPrayer[item.name];
+                return (
+                  <div
+                    key={item.name}
+                    className={`row-between${item.isNext ? ' prayer-row-next' : ''}`}
+                    style={{
+                      padding: '0.62rem 0.85rem',
+                      borderRadius: '0.75rem',
+                      backgroundColor: item.isNext ? 'var(--bg-accent-soft)' : 'transparent',
+                      borderBottom: item.isNext
+                        ? '1px solid var(--border-strong)'
+                        : '1px solid var(--border-subtle)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <PrayerRowIcon name={item.name} />
+                      <span style={{ fontWeight: item.isNext ? 700 : 500, fontSize: '0.96rem' }}>
+                        {t.prayers[item.name]}
+                      </span>
+                      {item.isNext && <span className="badge badge-gold">{t.home.nextPrayer}</span>}
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                      <span className="time-pill">{formatTime(item.time)}</span>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        style={{ minHeight: '2rem', padding: '0 0.4rem' }}
+                        aria-label={`Toggle ${t.prayers[item.name]} notification preference`}
+                        onClick={() =>
+                          updatePreferences((prev) => ({
+                            ...prev,
+                            notifications: {
+                              ...prev.notifications,
+                              perPrayer: {
+                                ...prev.notifications.perPrayer,
+                                [item.name]: !prev.notifications.perPrayer[item.name],
+                              },
+                            },
+                          }))
+                        }
+                      >
+                        {notifOn ? (
+                          <Bell size={16} color="#63cf91" aria-hidden="true" />
+                        ) : (
+                          <BellOff size={16} color="rgba(158,181,166,0.55)" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Footer Timezone + Notification Action */}
+          <div
+            className="row-between"
+            style={{
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+              paddingTop: '0.9rem',
+              borderTop: '1px solid rgba(110,198,146,0.16)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', maxWidth: '30rem' }}>
+              <Info size={18} color="#63cf91" style={{ flexShrink: 0, marginTop: '0.1rem' }} aria-hidden="true" />
+              <div>
+                <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>
+                  {t.prayerPage.timezoneLabel}: <span style={{ color: '#8ee8a9' }}>{schedule.timezone}</span>
+                </div>
+                <p className="field-hint" style={{ margin: '0.15rem 0 0' }}>
+                  {t.settings.notificationLimit} (Status: {notifStatus})
+                </p>
+              </div>
+            </div>
+
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               {notifStatus !== 'granted' && notifStatus !== 'unsupported' && (
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ minHeight: '2.25rem' }}
+                  style={{ minHeight: '2.35rem', borderRadius: '9999px' }}
                   onClick={requestNotificationPermission}
                 >
                   <Bell size={14} aria-hidden="true" />
@@ -179,13 +359,18 @@ export function PrayerSchedulePage() {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ minHeight: '2.25rem' }}
-                  onClick={() =>
-                    void sendBrowserNotification(
+                  style={{ minHeight: '2.35rem', borderRadius: '9999px' }}
+                  onClick={async () => {
+                    const res = await sendBrowserNotification(
                       'Wird — Salat Notification Test',
                       `Notifications are active for ${preferences.location.label}.`
-                    )
-                  }
+                    );
+                    setNotifFeedback(
+                      res.ok
+                        ? 'Test notification sent!'
+                        : (res.reason ?? 'Could not display notification.')
+                    );
+                  }}
                 >
                   <Bell size={14} aria-hidden="true" />
                   <span>Send test notification</span>
@@ -193,9 +378,11 @@ export function PrayerSchedulePage() {
               )}
             </div>
           </div>
-          <p className="field-hint" style={{ margin: 0 }}>
-            {t.settings.notificationLimit} (Status: {notifStatus})
-          </p>
+          {notifFeedback && (
+            <p className="field-hint" style={{ margin: 0, color: '#8ee8a9' }}>
+              {notifFeedback}
+            </p>
+          )}
         </section>
       ) : (
         <section className="card stack-sm" style={{ overflowX: 'auto' }}>
@@ -242,65 +429,78 @@ export function PrayerSchedulePage() {
         </section>
       )}
 
-      <section className="card stack-md">
-        <div>
-          <label className="field-label" htmlFor="prayer-method-select">
+      {/* Calculation Method & Asr Rule Card */}
+      <section className="card stack-md" style={{ padding: '1.35rem 1.45rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Settings size={17} color="#e6f5ea" aria-hidden="true" />
+          <h2 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 700 }}>
             {t.prayerPage.methodLabel}
-          </label>
-          <select
+          </h2>
+        </div>
+
+        <div>
+          <CustomSelect
             id="prayer-method-select"
-            className="select"
+            ariaLabel={t.prayerPage.methodLabel}
             value={preferences.prayerSettings.method}
-            onChange={(e) =>
+            options={PRAYER_METHODS.map((method) => ({
+              value: method.id,
+              label: `${method.name} (${method.region})`,
+              description: method.description,
+            }))}
+            onChange={(next) =>
               updatePreferences((prev) => ({
                 ...prev,
                 prayerSettings: {
                   ...prev.prayerSettings,
-                  method: e.target.value as CalculationMethodId,
+                  method: next as CalculationMethodId,
                 },
               }))
             }
-          >
-            {PRAYER_METHODS.map((method) => (
-              <option key={method.id} value={method.id}>
-                {method.name} ({method.region})
-              </option>
-            ))}
-          </select>
+          />
           {selectedMethod && <p className="field-hint">{selectedMethod.description}</p>}
         </div>
 
         <div>
-          <label className="field-label" htmlFor="prayer-asr-select">
-            {t.prayerPage.asrLabel}
+          <label
+            className="field-label"
+            htmlFor="prayer-asr-select"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+          >
+            <List size={15} aria-hidden="true" />
+            <span>{t.prayerPage.asrLabel}</span>
           </label>
-          <select
+          <CustomSelect
             id="prayer-asr-select"
-            className="select"
             value={preferences.prayerSettings.asrMethod}
-            onChange={(e) =>
+            options={ASR_METHODS.map((asr) => ({
+              value: asr.id,
+              label: asr.label,
+              description: asr.description,
+            }))}
+            onChange={(next) =>
               updatePreferences((prev) => ({
                 ...prev,
                 prayerSettings: {
                   ...prev.prayerSettings,
-                  asrMethod: e.target.value as AsrMethodId,
+                  asrMethod: next as AsrMethodId,
                 },
               }))
             }
-          >
-            {ASR_METHODS.map((asr) => (
-              <option key={asr.id} value={asr.id}>
-                {asr.label}
-              </option>
-            ))}
-          </select>
+          />
           {selectedAsr && <p className="field-hint">{selectedAsr.description}</p>}
         </div>
       </section>
 
-      <section className="card stack-md">
+      {/* Manual Minute Adjustments Card */}
+      <section className="card stack-md" style={{ padding: '1.35rem 1.45rem' }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>{t.prayerPage.adjustmentsTitle}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <SlidersHorizontal size={17} color="#63cf91" aria-hidden="true" />
+            <h2 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 700 }}>
+              {t.prayerPage.adjustmentsTitle}
+            </h2>
+          </div>
           <p className="field-hint">{t.prayerPage.adjustmentsHint}</p>
         </div>
 
@@ -308,21 +508,12 @@ export function PrayerSchedulePage() {
           {ADJUSTABLE_PRAYERS.map((name) => {
             const val = preferences.prayerSettings.adjustments[name];
             return (
-              <div
-                key={name}
-                className="row-between"
-                style={{
-                  padding: '0.65rem 0.85rem',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-sm)',
-                }}
-              >
-                <span style={{ fontWeight: 500 }}>{t.prayers[name]}</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div key={name} className="prayer-adj-row">
+                <span style={{ fontWeight: 600 }}>{t.prayers[name]}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
                   <button
                     type="button"
-                    className="btn btn-secondary"
-                    style={{ minHeight: '2rem', padding: '0 0.65rem' }}
+                    className="prayer-adj-btn"
                     aria-label={`Decrease ${t.prayers[name]} adjustment`}
                     onClick={() =>
                       updatePreferences((prev) => ({
@@ -339,13 +530,12 @@ export function PrayerSchedulePage() {
                   >
                     −
                   </button>
-                  <span style={{ minWidth: '2.75rem', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ minWidth: '2.75rem', textAlign: 'center', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                     {val > 0 ? `+${val}` : val}m
                   </span>
                   <button
                     type="button"
-                    className="btn btn-secondary"
-                    style={{ minHeight: '2rem', padding: '0 0.65rem' }}
+                    className="prayer-adj-btn"
                     aria-label={`Increase ${t.prayers[name]} adjustment`}
                     onClick={() =>
                       updatePreferences((prev) => ({

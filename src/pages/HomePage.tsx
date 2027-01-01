@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { HadithFolderWidget } from '../components/HadithFolderWidget';
 import { HadithOfDayCard } from '../components/HadithOfDayCard';
+import { QuranVerseCircleWidget } from '../components/QuranVerseCircleWidget';
 import { AnimatedContent } from '../components/reactbits/AnimatedContent';
 import { AnimatedList } from '../components/reactbits/AnimatedList';
 import { Aurora } from '../components/reactbits/Aurora';
@@ -490,8 +491,11 @@ export function HomePage() {
         </ReflectiveCard>
       </div>
 
-      {/* Interactive React Bits Folder: 3 random verified Hadiths + Shuffle */}
-      <HadithFolderWidget />
+      {/* 2-Column Interactive Row: Circle Gallery (Quran Verses) + Hadith Folder */}
+      <div className="grid-2" style={{ alignItems: 'stretch' }}>
+        <QuranVerseCircleWidget />
+        <HadithFolderWidget />
+      </div>
 
       {/* Quick Actions — Horizontal Tinted Pill Cards matching reference */}
       <AnimatedContent delayMs={60}>

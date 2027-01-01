@@ -30,6 +30,8 @@ export function MorphingQuranPlayer() {
     surahs,
     currentSurah,
     currentSurahMeta,
+    activeTrackTitle,
+    activeTrackSubtitle,
     reciterId,
     playing,
     loading,
@@ -65,11 +67,16 @@ export function MorphingQuranPlayer() {
     );
   }
 
-  const label = currentSurahMeta
-    ? `${currentSurahMeta.number}. ${currentSurahMeta.englishName}`
-    : `Surah ${currentSurah}`;
+  const label =
+    activeTrackTitle ??
+    (currentSurahMeta
+      ? `${currentSurahMeta.number}. ${currentSurahMeta.englishName}`
+      : `Surah ${currentSurah}`);
   const arabicName = currentSurahMeta?.name ?? '';
   const activeReciter = RECITERS.find((r) => r.id === reciterId) ?? RECITERS[0];
+  const subLabel = loading
+    ? 'Loading audio…'
+    : activeTrackSubtitle ?? activeReciter.name;
 
   return (
     <aside
@@ -98,7 +105,7 @@ export function MorphingQuranPlayer() {
           </span>
           <span className="morph-dock__meta">
             <strong>{label}</strong>
-            <span>{loading ? 'Loading audio…' : activeReciter.name}</span>
+            <span>{subLabel}</span>
           </span>
         </button>
 

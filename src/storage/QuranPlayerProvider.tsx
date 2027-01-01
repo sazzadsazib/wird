@@ -12,10 +12,20 @@ import { fetchSurahList } from '../services/quranApi';
 import type { ReciterId, SurahSummary } from '../domain/types';
 import { usePreferences } from './PreferencesProvider';
 
+interface ActiveTrackMeta {
+  title: string;
+  subtitle?: string;
+  surahNumber?: number;
+  ayahNumber?: number;
+}
+
 interface QuranPlayerContextValue {
   surahs: SurahSummary[];
   currentSurah: number;
   currentSurahMeta: SurahSummary | null;
+  activeTrackTitle: string | null;
+  activeTrackSubtitle: string | null;
+  activeUrl: string | null;
   reciterId: ReciterId;
   playing: boolean;
   loading: boolean;
@@ -28,6 +38,8 @@ interface QuranPlayerContextValue {
   setExpanded: (v: boolean) => void;
   setVisible: (v: boolean) => void;
   playSurah: (surahNumber: number) => void;
+  playCustomUrl: (url: string, meta: ActiveTrackMeta, onEnded?: () => void) => void;
+  pause: () => void;
   togglePlay: () => void;
   prevSurah: () => void;
   nextSurah: () => void;
@@ -39,16 +51,29 @@ interface QuranPlayerContextValue {
 
 const QuranPlayerContext = createContext<QuranPlayerContextValue | null>(null);
 
+// Verified full-surah reciters returning HTTP 200 on cdn.islamic.network/quran/audio-surah/128/
+const FULL_SURAH_SUPPORTED: Set<ReciterId> = new Set(['ar.alafasy', 'ar.abdulbasitmurattal']);
+
+function resolveFullSurahReciter(reciterId: ReciterId): ReciterId {
+  return FULL_SURAH_SUPPORTED.has(reciterId) ? reciterId : 'ar.alafasy';
+}
+
 function buildSurahAudioUrl(reciterId: ReciterId, surahNumber: number): string {
-  return `https://cdn.islamic.network/quran/audio-surah/128/${reciterId}/${surahNumber}.mp3`;
+  const safeReciter = resolveFullSurahReciter(reciterId);
+  return `https://cdn.islamic.network/quran/audio-surah/128/${safeReciter}/${surahNumber}.mp3`;
 }
 
 export function QuranPlayerProvider({ children }: { children: ReactNode }) {
   const { preferences, updatePreferences, readingProgress } = usePreferences();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const customOnEndedRef = useRef<(() => void) | null>(null);
+  const modeRef = useRef<'surah' | 'custom'>('surah');
 
   const [surahs, setSurahs] = useState<SurahSummary[]>([]);
   const [currentSurah, setCurrentSurah] = useState<number>(readingProgress?.surahNumber ?? 1);
+  const [activeTrackTitle, setActiveTrackTitle] = useState<string | null>(null);
+  const [activeTrackSubtitle, setActiveTrackSubtitle] = useState<string | null>(null);
+  const [activeUrl, setActiveUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,14 +89,14 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
     void fetchSurahList()
       .then((res) => setSurahs(res.data))
       .catch(() => {
-        // Keep empty list; fallback labels still work
+        // Fallback labels remain usable offline
       });
   }, []);
 
-  // Create persistent audio element once
+  // Single persistent audio element for the whole app
   useEffect(() => {
     const audio = new Audio();
-    audio.preload = 'metadata';
+    audio.preload = 'none';
     audioRef.current = audio;
 
     const onTime = () => setCurrentTime(audio.currentTime || 0);
@@ -79,33 +104,49 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
       setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
       setLoading(false);
     };
+    const onPlay = () => {
+      setPlaying(true);
+      setError(null);
+    };
     const onPlaying = () => {
       setPlaying(true);
       setLoading(false);
       setError(null);
     };
-    const onPause = () => setPlaying(false);
-    const onWaiting = () => setLoading(true);
+    const onPause = () => {
+      setPlaying(false);
+      setLoading(false);
+    };
+    const onWaiting = () => {
+      if (!audio.paused) setLoading(true);
+    };
+    const onCanPlay = () => setLoading(false);
     const onError = () => {
       setLoading(false);
       setPlaying(false);
-      setError('Audio unavailable for this reciter/surah right now.');
+      if (audio.getAttribute('src')) {
+        setError('Audio unavailable right now. Check connection or try another Surah/reciter.');
+      }
     };
 
     audio.addEventListener('timeupdate', onTime);
     audio.addEventListener('loadedmetadata', onMeta);
+    audio.addEventListener('play', onPlay);
     audio.addEventListener('playing', onPlaying);
     audio.addEventListener('pause', onPause);
     audio.addEventListener('waiting', onWaiting);
+    audio.addEventListener('canplay', onCanPlay);
     audio.addEventListener('error', onError);
 
     return () => {
       audio.pause();
       audio.removeEventListener('timeupdate', onTime);
       audio.removeEventListener('loadedmetadata', onMeta);
+      audio.removeEventListener('play', onPlay);
       audio.removeEventListener('playing', onPlaying);
       audio.removeEventListener('pause', onPause);
       audio.removeEventListener('waiting', onWaiting);
+      audio.removeEventListener('canplay', onCanPlay);
       audio.removeEventListener('error', onError);
     };
   }, []);
@@ -116,10 +157,20 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
     audio.loop = loop;
     audio.onended = () => {
       if (loop) return;
-      if (currentSurah < 114) {
+      if (modeRef.current === 'custom' && customOnEndedRef.current) {
+        const cb = customOnEndedRef.current;
+        customOnEndedRef.current = null;
+        cb();
+        return;
+      }
+      if (modeRef.current === 'surah' && currentSurah < 114) {
         const next = currentSurah + 1;
+        const url = buildSurahAudioUrl(reciterId, next);
         setCurrentSurah(next);
-        audio.src = buildSurahAudioUrl(reciterId, next);
+        setActiveTrackTitle(null);
+        setActiveTrackSubtitle(null);
+        setActiveUrl(url);
+        audio.src = url;
         void audio.play().catch(() => setPlaying(false));
       } else {
         setPlaying(false);
@@ -127,45 +178,105 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
     };
   }, [loop, currentSurah, reciterId]);
 
-  const loadAndPlay = useCallback((surahNum: number, rec: ReciterId) => {
+  const loadAndPlaySurah = useCallback((surahNum: number, rec: ReciterId) => {
     const audio = audioRef.current;
     if (!audio) return;
     const safe = Math.min(114, Math.max(1, surahNum));
+    const url = buildSurahAudioUrl(rec, safe);
+    modeRef.current = 'surah';
+    customOnEndedRef.current = null;
     setCurrentSurah(safe);
+    setActiveTrackTitle(null);
+    setActiveTrackSubtitle(
+      FULL_SURAH_SUPPORTED.has(rec)
+        ? null
+        : 'Using Mishary Alafasy for full Surah audio'
+    );
+    setActiveUrl(url);
     setVisible(true);
     setError(null);
     setLoading(true);
     setCurrentTime(0);
     setDuration(0);
-    audio.src = buildSurahAudioUrl(rec, safe);
+
+    audio.src = url;
+    audio.load();
     void audio.play().catch(() => {
       setLoading(false);
       setPlaying(false);
+      setError('Playback blocked or unavailable. Tap Play to try again.');
     });
   }, []);
 
   const playSurah = useCallback(
-    (surahNum: number) => loadAndPlay(surahNum, reciterId),
-    [loadAndPlay, reciterId]
+    (surahNum: number) => loadAndPlaySurah(surahNum, reciterId),
+    [loadAndPlaySurah, reciterId]
   );
+
+  const playCustomUrl = useCallback(
+    (url: string, meta: ActiveTrackMeta, onEnded?: () => void) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      modeRef.current = 'custom';
+      customOnEndedRef.current = onEnded ?? null;
+      if (meta.surahNumber) setCurrentSurah(meta.surahNumber);
+      setActiveTrackTitle(meta.title);
+      setActiveTrackSubtitle(meta.subtitle ?? null);
+      setActiveUrl(url);
+      setVisible(true);
+      setError(null);
+      setLoading(true);
+      setCurrentTime(0);
+      setDuration(0);
+
+      audio.src = url;
+      audio.load();
+      void audio.play().catch(() => {
+        setLoading(false);
+        setPlaying(false);
+        setError('Playback blocked or unavailable. Tap Play to try again.');
+      });
+    },
+    []
+  );
+
+  const pause = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    setPlaying(false);
+    setLoading(false);
+  }, []);
 
   const togglePlay = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (playing) {
+    // Always inspect real DOM audio.paused state so rapid taps never desync
+    if (!audio.paused) {
       audio.pause();
+      setPlaying(false);
+      setLoading(false);
       return;
     }
-    if (!audio.src || audio.src === window.location.href) {
-      loadAndPlay(currentSurah, reciterId);
+    const currentSrc = audio.getAttribute('src');
+    if (!currentSrc) {
+      loadAndPlaySurah(currentSurah, reciterId);
       return;
     }
     setError(null);
-    void audio.play().catch(() => {
-      setError('Tap play again to start audio.');
-      setPlaying(false);
-    });
-  }, [playing, currentSurah, reciterId, loadAndPlay]);
+    setLoading(true);
+    void audio
+      .play()
+      .then(() => {
+        setPlaying(true);
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoading(false);
+        setPlaying(false);
+        setError('Tap play again to start audio.');
+      });
+  }, [currentSurah, reciterId, loadAndPlaySurah]);
 
   const prevSurah = useCallback(() => {
     playSurah(currentSurah > 1 ? currentSurah - 1 : 114);
@@ -178,7 +289,8 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
   const seek = useCallback((seconds: number) => {
     const audio = audioRef.current;
     if (!audio) return;
-    const clamped = Math.max(0, Math.min(seconds, audio.duration || seconds));
+    const max = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : seconds;
+    const clamped = Math.max(0, Math.min(seconds, max));
     audio.currentTime = clamped;
     setCurrentTime(clamped);
   }, []);
@@ -193,11 +305,11 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
   const setReciter = useCallback(
     (id: ReciterId) => {
       updatePreferences((prev) => ({ ...prev, reciterId: id }));
-      if (playing || audioRef.current?.src) {
-        loadAndPlay(currentSurah, id);
+      if (modeRef.current === 'surah' && audioRef.current?.getAttribute('src')) {
+        loadAndPlaySurah(currentSurah, id);
       }
     },
-    [updatePreferences, playing, currentSurah, loadAndPlay]
+    [updatePreferences, currentSurah, loadAndPlaySurah]
   );
 
   const currentSurahMeta = useMemo(
@@ -210,6 +322,9 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
       surahs,
       currentSurah,
       currentSurahMeta,
+      activeTrackTitle,
+      activeTrackSubtitle,
+      activeUrl,
       reciterId,
       playing,
       loading,
@@ -222,6 +337,8 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
       setExpanded,
       setVisible,
       playSurah,
+      playCustomUrl,
+      pause,
       togglePlay,
       prevSurah,
       nextSurah,
@@ -234,6 +351,9 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
       surahs,
       currentSurah,
       currentSurahMeta,
+      activeTrackTitle,
+      activeTrackSubtitle,
+      activeUrl,
       reciterId,
       playing,
       loading,
@@ -244,6 +364,8 @@ export function QuranPlayerProvider({ children }: { children: ReactNode }) {
       expanded,
       visible,
       playSurah,
+      playCustomUrl,
+      pause,
       togglePlay,
       prevSurah,
       nextSurah,

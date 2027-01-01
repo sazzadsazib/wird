@@ -457,6 +457,7 @@ html[dir='rtl'] .rb-list-item:hover {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-height: 225.20px;
   margin: -1.25rem -1rem 0;
   padding: 1.5rem 1rem 0;
   overflow: hidden;
@@ -467,11 +468,11 @@ html[dir='rtl'] .rb-list-item:hover {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: 15.5rem;
+  height: 225.20px;
   width: 100%;
   object-fit: cover;
-  object-position: right 38%;
-  opacity: 0.9;
+  object-position: right center;
+  opacity: 0.95;
   pointer-events: none;
   z-index: 0;
 }
@@ -480,12 +481,12 @@ html[dir='rtl'] .rb-list-item:hover {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: 15.6rem;
+  height: 225.20px;
   pointer-events: none;
   z-index: 0;
   background:
-    linear-gradient(180deg, rgba(5, 19, 13, 0.14) 0%, rgba(5, 19, 13, 0.35) 55%, #05130d 100%),
-    linear-gradient(90deg, rgba(5, 19, 13, 0.88) 0%, rgba(5, 19, 13, 0.42) 52%, rgba(5, 19, 13, 0.08) 100%);
+    linear-gradient(180deg, rgba(5, 19, 13, 0.08) 0%, rgba(5, 19, 13, 0.24) 62%, #05130d 100%),
+    linear-gradient(90deg, rgba(5, 19, 13, 0.86) 0%, rgba(5, 19, 13, 0.34) 48%, rgba(5, 19, 13, 0.04) 100%);
 }
 
 :root:not([data-theme='dark']) .home-cover-fade {
@@ -497,6 +498,7 @@ html[dir='rtl'] .rb-list-item:hover {
 @media (min-width: 768px) {
   .home-cover-wrap {
     margin: 0;
+    min-height: 225.20px;
     padding: 1.85rem 1.75rem 1.5rem;
     border-radius: 1.5rem;
     border: 1px solid rgba(92, 194, 140, 0.16);
@@ -504,15 +506,15 @@ html[dir='rtl'] .rb-list-item:hover {
   }
 
   .home-cover-bg {
-    height: 100%;
-    object-position: right 32%;
+    height: 225.20px;
+    object-position: right center;
   }
 
   .home-cover-fade {
-    height: 100%;
+    height: 225.20px;
     background:
-      linear-gradient(180deg, rgba(5, 19, 13, 0.14) 0%, rgba(5, 19, 13, 0.42) 60%, rgba(5, 19, 13, 0.92) 100%),
-      linear-gradient(90deg, rgba(5, 19, 13, 0.88) 0%, rgba(5, 19, 13, 0.38) 54%, rgba(5, 19, 13, 0.12) 100%);
+      linear-gradient(180deg, rgba(5, 19, 13, 0.08) 0%, rgba(5, 19, 13, 0.3) 64%, rgba(5, 19, 13, 0.92) 100%),
+      linear-gradient(90deg, rgba(5, 19, 13, 0.84) 0%, rgba(5, 19, 13, 0.3) 50%, rgba(5, 19, 13, 0.04) 100%);
   }
 
   :root:not([data-theme='dark']) .home-cover-wrap {
@@ -579,6 +581,10 @@ html[dir='rtl'] .rb-list-item:hover {
 .home-banner {
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 225.20px;
   border-radius: 1.25rem;
   padding: 1.8rem 1.75rem 2.1rem;
   background: linear-gradient(125deg, #051610 0%, #0a281d 55%, #113a2a 100%);
@@ -590,21 +596,24 @@ html[dir='rtl'] .rb-list-item:hover {
 
 .home-banner__img {
   position: absolute;
-  inset: 0;
+  inset-inline: 0;
+  top: 0;
   width: 100%;
-  height: 100%;
+  height: 225.20px;
   object-fit: cover;
-  object-position: right 38%;
-  opacity: 0.82;
+  object-position: right center;
+  opacity: 0.95;
   pointer-events: none;
 }
 
 .home-banner__scrim {
   position: absolute;
-  inset: 0;
+  inset-inline: 0;
+  top: 0;
+  height: 225.20px;
   background:
-    linear-gradient(180deg, rgba(5, 19, 13, 0.12) 0%, rgba(5, 19, 13, 0.18) 65%, rgba(5, 19, 13, 0.88) 100%),
-    linear-gradient(90deg, rgba(5, 19, 13, 0.92) 0%, rgba(5, 19, 13, 0.56) 48%, rgba(5, 19, 13, 0.14) 100%);
+    linear-gradient(180deg, rgba(5, 19, 13, 0.08) 0%, rgba(5, 19, 13, 0.24) 64%, rgba(5, 19, 13, 0.88) 100%),
+    linear-gradient(90deg, rgba(5, 19, 13, 0.84) 0%, rgba(5, 19, 13, 0.3) 50%, rgba(5, 19, 13, 0.04) 100%);
   pointer-events: none;
 }
 
@@ -1174,6 +1183,191 @@ html[dir='rtl'] .home-banner__scrim {
   to {
     transform: scaleY(1);
   }
+}
+
+/* Prayer Times Reference Layout Styles */
+.prayer-hero-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.prayer-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.52rem 1.05rem;
+  border-radius: 9999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  border: 1px solid rgba(110, 198, 146, 0.35);
+  background: rgba(10, 34, 24, 0.72);
+  color: #e6efe7;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.prayer-tab-pill.active {
+  background: linear-gradient(135deg, #8ee8a9 0%, #68d68b 100%);
+  border-color: transparent;
+  color: #072013;
+  box-shadow: 0 6px 18px rgba(104, 214, 139, 0.28);
+}
+
+.prayer-main-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+@media (min-width: 780px) {
+  .prayer-main-grid {
+    grid-template-columns: 230px 1fr;
+  }
+}
+
+.prayer-mosque-portal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.prayer-mosque-portal img {
+  width: 196px;
+  height: 196px;
+  border-radius: 9999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(110, 198, 146, 0.18), 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+
+.prayer-row-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 0.6rem;
+  border-bottom: 1px solid rgba(110, 198, 146, 0.16);
+  transition: background-color 140ms ease;
+}
+
+.prayer-row-line:last-child {
+  border-bottom: none;
+}
+
+.prayer-row-line.is-next {
+  background: rgba(34, 96, 68, 0.28);
+  border-radius: 0.75rem;
+  padding-inline: 0.85rem;
+  border-bottom-color: transparent;
+}
+
+.prayer-adj-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.68rem 0.95rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(110, 198, 146, 0.2);
+  background: rgba(8, 28, 20, 0.62);
+}
+
+.prayer-adj-btn {
+  width: 1.95rem;
+  height: 1.95rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(140, 224, 173, 0.35);
+  background: rgba(20, 62, 44, 0.7);
+  color: #e6f5ea;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.prayer-adj-btn:hover {
+  background: rgba(34, 96, 68, 0.92);
+}
+
+/* Salat Tracker & Fasting Reference Layout */
+.fasting-status-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(125deg, #082016 0%, #0e3223 60%, #103827 100%);
+  padding: 1.35rem 1.45rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.fasting-status-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.fasting-status-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 32, 22, 0.95) 0%,
+    rgba(8, 32, 22, 0.72) 48%,
+    rgba(8, 32, 22, 0.14) 100%
+  );
+  pointer-events: none;
+}
+
+.fasting-status-card__content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.sehri-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.sehri-split > :first-child {
+  padding-inline-end: 0.85rem;
+  border-inline-end: 1px solid var(--border-subtle);
+}
+
+.fasting-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid rgba(110, 198, 146, 0.42);
+  background: rgba(12, 42, 30, 0.78);
+  color: #e6f5ea;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.fasting-toggle-pill.active {
+  background: rgba(39, 128, 88, 0.65);
+  border-color: rgba(140, 224, 173, 0.65);
+  color: #ffffff;
 }
 
 [data-theme='dark'] .sidebar-silhouette {
@@ -1782,10 +1976,133 @@ html[dir='rtl'] .home-banner__scrim {
   width: 100%;
   min-height: 2.75rem;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
+  border-radius: 0.85rem;
+  border: 1px solid rgba(110, 198, 146, 0.28);
+  background-color: rgba(8, 28, 20, 0.85);
+  color: #f0f6f1;
+  color-scheme: dark;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239eb5a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 16px 16px;
+  cursor: pointer;
+}
+
+html[dir='rtl'] .select {
+  background-position: left 0.85rem center;
+}
+
+.select option {
+  background-color: #0b2419;
+  color: #f0f6f1;
+}
+
+.input:hover,
+.select:hover {
+  border-color: rgba(140, 224, 173, 0.48);
+}
+
+/* Custom Theme-Matched Dropdown Component */
+.wird-select {
+  position: relative;
+  width: 100%;
+}
+
+.wird-select__trigger {
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(110, 198, 146, 0.28);
+  background: linear-gradient(155deg, rgba(12, 38, 27, 0.9), rgba(8, 26, 19, 0.94));
+  color: #f0f6f1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: start;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.wird-select__trigger:hover,
+.wird-select__trigger.is-open {
+  border-color: rgba(99, 207, 145, 0.62);
+  box-shadow: 0 0 0 3px rgba(99, 207, 145, 0.14);
+}
+
+.wird-select__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wird-select__chevron {
+  flex-shrink: 0;
+  color: #8ce0ad;
+  transition: transform 180ms ease;
+}
+
+.wird-select__menu {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 0.45rem);
+  z-index: 70;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  max-height: 17rem;
+  overflow-y: auto;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(140, 224, 173, 0.32);
+  background: linear-gradient(180deg, #0d2b1e 0%, #071b13 100%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  scrollbar-width: thin;
+}
+
+.wird-select__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  border: none;
+  background: transparent;
+  color: #e6efe7;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.wird-select__option:hover {
+  background-color: rgba(99, 207, 145, 0.12);
+}
+
+.wird-select__option.is-selected {
+  background-color: rgba(34, 96, 68, 0.55);
+  color: #ffffff;
+}
+
+.wird-select__opt-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.wird-select__opt-desc {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-top: 0.15rem;
 }
 
 .field-label {

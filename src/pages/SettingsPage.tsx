@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Download, Trash2, MapPin, ChevronRight, Info, Bell } from 'lucide-react';
 import { sendBrowserNotification } from '../hooks/usePrayerNotifications';
+import { CustomSelect } from '../components/CustomSelect';
 import { ErrorNotice } from '../components/StateViews';
 import { BlurText } from '../components/reactbits/BlurText';
 import { ASR_METHODS, PRAYER_METHODS, PRESET_CITIES } from '../domain/prayerMethods';
@@ -18,6 +19,7 @@ export function SettingsPage() {
   const { preferences, updatePreferences, exportData, resetAllData } = usePreferences();
   const navigate = useNavigate();
   const [gpsError, setGpsError] = useState<string | null>(null);
+  const [notifFeedback, setNotifFeedback] = useState<string | null>(null);
 
   const handleExport = () => {
     const json = exportData();
@@ -76,21 +78,21 @@ export function SettingsPage() {
           <label className="field-label" htmlFor="settings-language">
             {t.settings.language}
           </label>
-          <select
+          <CustomSelect
             id="settings-language"
-            className="select"
             value={preferences.language}
-            onChange={(e) =>
+            options={[
+              { value: 'en', label: 'English' },
+              { value: 'bn', label: 'বাংলা (Bangla)' },
+              { value: 'ar', label: 'العربية (Arabic)' },
+            ]}
+            onChange={(next) =>
               updatePreferences((prev) => ({
                 ...prev,
-                language: e.target.value as SupportedLanguage,
+                language: next as SupportedLanguage,
               }))
             }
-          >
-            <option value="en">English</option>
-            <option value="bn">বাংলা (Bangla)</option>
-            <option value="ar">العربية (Arabic)</option>
-          </select>
+          />
         </div>
 
         <div>
@@ -157,28 +159,24 @@ export function SettingsPage() {
 
         {gpsError && <ErrorNotice message={gpsError} />}
 
-        <select
-          className="select"
-          aria-label={t.settings.locationSection}
+        <CustomSelect
+          ariaLabel={t.settings.locationSection}
           value={preferences.location.label}
-          onChange={(e) => {
-            const city = PRESET_CITIES.find((c) => c.label === e.target.value);
+          options={[
+            ...PRESET_CITIES.map((city) => ({ value: city.label, label: city.label })),
+            ...(!PRESET_CITIES.some((c) => c.label === preferences.location.label)
+              ? [{ value: preferences.location.label, label: preferences.location.label }]
+              : []),
+          ]}
+          onChange={(label) => {
+            const city = PRESET_CITIES.find((c) => c.label === label);
             if (!city) return;
             updatePreferences((prev) => ({
               ...prev,
               location: { ...city, updatedAt: new Date().toISOString() },
             }));
           }}
-        >
-          {PRESET_CITIES.map((city) => (
-            <option key={city.label} value={city.label}>
-              {city.label}
-            </option>
-          ))}
-          {!PRESET_CITIES.some((c) => c.label === preferences.location.label) && (
-            <option value={preferences.location.label}>{preferences.location.label}</option>
-          )}
-        </select>
+        />
       </section>
 
       {/* Prayer Calculation */}
@@ -265,9 +263,13 @@ export function SettingsPage() {
           <button
             type="button"
             className="btn btn-secondary"
-            style={{ minHeight: '2.2rem' }}
+            style={{ minHeight: '2.2rem', borderRadius: '9999px' }}
             onClick={async () => {
-              if (typeof Notification === 'undefined') return;
+              setNotifFeedback(null);
+              if (typeof Notification === 'undefined') {
+                setNotifFeedback('This browser does not support web notifications.');
+                return;
+              }
               const perm =
                 Notification.permission === 'granted'
                   ? 'granted'
@@ -277,9 +279,18 @@ export function SettingsPage() {
                   ...prev,
                   notifications: { ...prev.notifications, enabled: true },
                 }));
-                await sendBrowserNotification(
+                const res = await sendBrowserNotification(
                   'Wird — Salat Notification Test',
                   `Notifications are active for ${preferences.location.label}.`
+                );
+                setNotifFeedback(
+                  res.ok
+                    ? 'Test notification sent!'
+                    : (res.reason ?? 'Could not display notification.')
+                );
+              } else {
+                setNotifFeedback(
+                  'Notifications are blocked in your browser settings. Allow them from the address bar lock icon.'
                 );
               }
             }}
@@ -288,6 +299,11 @@ export function SettingsPage() {
             <span>Test browser notification</span>
           </button>
         </div>
+        {notifFeedback && (
+          <p className="field-hint" style={{ margin: 0, color: '#8ee8a9' }}>
+            {notifFeedback}
+          </p>
+        )}
       </section>
 
       {/* Privacy & Data */}
