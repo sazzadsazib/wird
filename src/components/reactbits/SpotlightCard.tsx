@@ -1,27 +1,30 @@
-import { useRef, useState, type MouseEvent, type ReactNode, type CSSProperties } from 'react';
+import { useRef, useState, type PointerEvent, type ReactNode, type CSSProperties } from 'react';
 
 interface SpotlightCardProps {
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
   spotlightColor?: string;
+  shiny?: boolean;
 }
 
 /**
  * Inspired by React Bits SpotlightCard.
- * Uses a subtle, calm radial glow that tracks pointer movement.
+ * Uses a glossy reflective metallic base with a calm specular radial glare
+ * that tracks pointer movement across both mouse and touch devices.
  */
 export function SpotlightCard({
   children,
   className = '',
   style,
-  spotlightColor = 'rgba(185, 154, 91, 0.14)',
+  spotlightColor = 'rgba(202, 232, 212, 0.2)',
+  shiny = true,
 }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [opacity, setOpacity] = useState(0);
 
-  const handleMove = (e: MouseEvent<HTMLDivElement>) => {
+  const handleMove = (e: PointerEvent<HTMLDivElement>) => {
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -31,21 +34,31 @@ export function SpotlightCard({
   return (
     <div
       ref={ref}
-      className={`spotlight-card ${className}`.trim()}
+      className={`spotlight-card${shiny ? ' shiny-surface' : ''} ${className}`.trim()}
       style={style}
-      onMouseMove={handleMove}
-      onMouseEnter={() => setOpacity(1)}
-      onMouseLeave={() => setOpacity(0)}
+      onPointerMove={handleMove}
+      onPointerEnter={(e) => {
+        handleMove(e);
+        setOpacity(1);
+      }}
+      onPointerDown={(e) => {
+        handleMove(e);
+        setOpacity(0.95);
+      }}
+      onPointerUp={() => setOpacity(0)}
+      onPointerCancel={() => setOpacity(0)}
+      onPointerLeave={() => setOpacity(0)}
     >
       <div
         aria-hidden="true"
         className="spotlight-card__glow"
         style={{
           opacity,
-          background: `radial-gradient(280px circle at ${pos.x}px ${pos.y}px, ${spotlightColor}, transparent 70%)`,
+          background: `radial-gradient(290px circle at ${pos.x}px ${pos.y}px, ${spotlightColor}, transparent 68%)`,
         }}
       />
       <div className="spotlight-card__content">{children}</div>
+      {shiny && <span className="shiny-surface__rim" aria-hidden="true" />}
     </div>
   );
 }

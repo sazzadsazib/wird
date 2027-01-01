@@ -28,7 +28,6 @@ import { BlurText } from '../components/reactbits/BlurText';
 import { Magnet } from '../components/reactbits/Magnet';
 import { ReflectiveCard } from '../components/reactbits/ReflectiveCard';
 import { SpotlightCard } from '../components/reactbits/SpotlightCard';
-import { TiltedCard } from '../components/reactbits/TiltedCard';
 import { getPrayerMethodMeta } from '../domain/prayerMethods';
 import {
   calculatePrayerSchedule,
@@ -268,9 +267,23 @@ export function HomePage() {
           </header>
 
           {/* Hero Next Prayer Card (floating over cover fade) */}
-          <TiltedCard maxTiltDeg={2.2}>
-        <Aurora className="card-hero" style={{ padding: 0 }}>
-          <section aria-label={t.home.nextPrayer} style={{ padding: '1.3rem 1.5rem' }}>
+          <ReflectiveCard
+            width="100%"
+            height="auto"
+            radius={22}
+            theme="dark"
+            tint="#b8d9c4"
+            metalness={0.85}
+            roughness={0.34}
+            blurStrength={6}
+            shine={0.9}
+            glare={0.42}
+            tiltStrength={3.5}
+            enableTilt={true}
+            intro={true}
+          >
+            <Aurora className="card-hero card-hero--reflective" style={{ padding: 0 }}>
+              <section aria-label={t.home.nextPrayer} style={{ padding: '0.2rem 0.25rem' }}>
             <div className="home-hero-grid">
               <img
                 src="/images/quran-arch.jpg"
@@ -392,8 +405,8 @@ export function HomePage() {
               </div>
             </div>
           </section>
-        </Aurora>
-      </TiltedCard>
+            </Aurora>
+          </ReflectiveCard>
         </div>
       </div>
 
@@ -538,118 +551,150 @@ export function HomePage() {
       </AnimatedContent>
 
       {/* Today's Prayer Schedule */}
-      <section className="card stack-md" style={{ padding: '1.3rem 1.4rem' }}>
-        <div className="row-between" style={{ flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-            <Clock size={19} color="#E6B85C" aria-hidden="true" />
-            <h2 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700 }}>
-              {t.home.todaySchedule}
-            </h2>
-          </div>
-          <Link
-            to="/prayer-times"
-            className="badge"
-            style={{
-              padding: '0.32rem 0.78rem',
-              textDecoration: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.25rem',
-            }}
-          >
-            <span>{t.prayerPage.title}</span>
-            <ChevronRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-
-        <AnimatedList
-          items={schedule.items}
-          getKey={(item) => item.name}
-          staggerMs={38}
-          className="stack-sm"
-          renderItem={(item) => (
-            <div
-              className={`row-between${item.isNext ? ' prayer-row-next' : ''}`}
+      <ReflectiveCard
+        width="100%"
+        height="auto"
+        radius={22}
+        theme="dark"
+        tint="#b8d9c4"
+        metalness={0.85}
+        roughness={0.34}
+        blurStrength={6}
+        shine={0.9}
+        glare={0.42}
+        tiltStrength={2.2}
+        enableTilt={true}
+        intro={false}
+      >
+        <section className="stack-md">
+          <div className="row-between" style={{ flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+              <Clock size={19} color="#E6B85C" aria-hidden="true" />
+              <h2 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700, color: 'var(--rc-ink)' }}>
+                {t.home.todaySchedule}
+              </h2>
+            </div>
+            <Link
+              to="/prayer-times"
+              className="badge"
               style={{
-                padding: '0.62rem 0.85rem',
-                borderRadius: '0.75rem',
-                backgroundColor: item.isNext ? 'var(--bg-accent-soft)' : 'transparent',
-                borderBottom: item.isNext
-                  ? '1px solid var(--border-strong)'
-                  : '1px solid var(--border-subtle)',
+                padding: '0.32rem 0.78rem',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.25rem',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <PrayerIcon name={item.name} />
-                <span style={{ fontWeight: item.isNext ? 700 : 500, fontSize: '0.96rem' }}>
-                  {t.prayers[item.name]}
-                </span>
-                {item.isNext && <span className="badge badge-gold">{t.home.nextPrayer}</span>}
+              <span>{t.prayerPage.title}</span>
+              <ChevronRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <AnimatedList
+            items={schedule.items}
+            getKey={(item) => item.name}
+            staggerMs={38}
+            className="stack-sm"
+            renderItem={(item) => (
+              <div
+                className={`row-between${item.isNext ? ' prayer-row-next' : ''}`}
+                style={{
+                  padding: '0.62rem 0.85rem',
+                  borderRadius: '0.75rem',
+                  backgroundColor: item.isNext ? 'var(--bg-accent-soft)' : 'transparent',
+                  borderBottom: item.isNext
+                    ? '1px solid var(--border-strong)'
+                    : '1px solid var(--border-subtle)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <PrayerIcon name={item.name} />
+                  <span style={{ fontWeight: item.isNext ? 700 : 500, fontSize: '0.96rem' }}>
+                    {t.prayers[item.name]}
+                  </span>
+                  {item.isNext && <span className="badge badge-gold">{t.home.nextPrayer}</span>}
+                </div>
+                <span className="time-pill">{formatTime(item.time)}</span>
               </div>
-              <span className="time-pill">{formatTime(item.time)}</span>
+            )}
+          />
+
+          {hijriDate && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.6rem 0.85rem',
+                borderRadius: '0.75rem',
+                backgroundColor: 'rgba(19, 52, 38, 0.65)',
+                fontSize: '0.8rem',
+                color: 'var(--rc-muted)',
+              }}
+            >
+              <Info size={14} color="#4dd48d" style={{ flexShrink: 0 }} aria-hidden="true" />
+              <span>{t.home.hijriNotice}</span>
             </div>
           )}
-        />
-
-        {hijriDate && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.6rem 0.85rem',
-              borderRadius: '0.75rem',
-              backgroundColor: 'var(--bg-muted)',
-              fontSize: '0.8rem',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            <Info size={14} color="#4dd48d" style={{ flexShrink: 0 }} aria-hidden="true" />
-            <span>{t.home.hijriNotice}</span>
-          </div>
-        )}
-      </section>
+        </section>
+      </ReflectiveCard>
 
       {/* Continue Reading Quran Bar */}
-      <section className="continue-bar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
-          <div
-            style={{
-              width: '2.75rem',
-              height: '2.75rem',
-              borderRadius: '0.8rem',
-              background: 'linear-gradient(135deg, #2ca36e, #1a6d48)',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <BookOpen size={20} aria-hidden="true" />
+      <ReflectiveCard
+        width="100%"
+        height="auto"
+        radius={22}
+        theme="dark"
+        tint="#b8d9c4"
+        metalness={0.85}
+        roughness={0.34}
+        blurStrength={6}
+        shine={0.9}
+        glare={0.42}
+        tiltStrength={3.5}
+        enableTilt={true}
+        intro={false}
+      >
+        <section className="continue-bar continue-bar--reflective">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+            <div
+              style={{
+                width: '2.75rem',
+                height: '2.75rem',
+                borderRadius: '0.8rem',
+                background: 'linear-gradient(135deg, #2ca36e, #1a6d48)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <BookOpen size={20} aria-hidden="true" />
+            </div>
+            <div className="stack-sm" style={{ gap: '0.1rem', minWidth: 0 }}>
+              <span style={{ fontSize: '0.78rem', color: '#cfe0d1' }}>
+                {readingProgress ? 'Continue reading Quran' : t.quran.title}
+              </span>
+              <strong style={{ fontSize: '1.02rem', color: '#f7f5ef' }}>
+                {readingProgress
+                  ? `${readingProgress.surahNumber}. ${readingProgress.surahName} · Ayah ${readingProgress.ayahNumber}`
+                  : 'Start reading with Arabic, English & Bangla'}
+              </strong>
+            </div>
           </div>
-          <div className="stack-sm" style={{ gap: '0.1rem', minWidth: 0 }}>
-            <span style={{ fontSize: '0.78rem', color: '#cfe0d1' }}>
-              {readingProgress ? 'Continue reading Quran' : t.quran.title}
-            </span>
-            <strong style={{ fontSize: '1.02rem', color: '#f7f5ef' }}>
-              {readingProgress
-                ? `${readingProgress.surahNumber}. ${readingProgress.surahName} · Ayah ${readingProgress.ayahNumber}`
-                : 'Start reading with Arabic, English & Bangla'}
-            </strong>
-          </div>
-        </div>
 
-        <Magnet strength={0.16}>
-          <Link
-            to={readingProgress ? `/quran/${readingProgress.surahNumber}` : '/quran'}
-            className="resume-pill"
-          >
-            <span>{readingProgress ? 'Resume' : 'Open'}</span>
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </Magnet>
-      </section>
+          <Magnet strength={0.16}>
+            <Link
+              to={readingProgress ? `/quran/${readingProgress.surahNumber}` : '/quran'}
+              className="resume-pill"
+            >
+              <span>{readingProgress ? 'Resume' : 'Open'}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </Magnet>
+        </section>
+      </ReflectiveCard>
     </>
   );
 }

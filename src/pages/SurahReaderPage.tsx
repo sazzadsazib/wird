@@ -13,6 +13,8 @@ import {
 import { IslamicNumberStar } from '../components/IslamicNumberStar';
 import { QuranLoader } from '../components/QuranLoader';
 import { ErrorNotice } from '../components/StateViews';
+import { ReflectiveCard } from '../components/reactbits/ReflectiveCard';
+import { SpotlightCard } from '../components/reactbits/SpotlightCard';
 import type { AyahDetail, SurahDetail } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { fetchSurahDetail } from '../services/quranApi';
@@ -195,21 +197,37 @@ export function SurahReaderPage() {
 
       {detail && (
         <>
-          <section className="card-hero" style={{ textAlign: 'center' }}>
-            <span className="arabic-inline" style={{ fontSize: '2.2rem', color: 'var(--accent-gold)', display: 'block' }}>
-              {detail.surah.name}
-            </span>
-            <h1 style={{ margin: '0.25rem 0 0', fontSize: '1.5rem' }}>
-              {detail.surah.number}. {detail.surah.englishName}
-            </h1>
-            <p style={{ margin: '0.25rem 0 0', fontSize: '0.88rem', color: 'var(--text-hero-muted)' }}>
-              {detail.surah.englishNameTranslation} · {detail.surah.numberOfAyahs} ayahs ·{' '}
-              {detail.surah.revelationType}
-            </p>
-            <p style={{ margin: '0.65rem 0 0', fontSize: '0.75rem', color: 'var(--text-hero-muted)' }}>
-              Sources: {detail.englishEdition} · {detail.banglaEdition} · Audio: Mishary Alafasy
-            </p>
-          </section>
+          <ReflectiveCard
+            width="100%"
+            height="auto"
+            radius={22}
+            theme="dark"
+            tint="#b8d9c4"
+            metalness={0.85}
+            roughness={0.34}
+            blurStrength={6}
+            shine={0.9}
+            glare={0.42}
+            tiltStrength={3.5}
+            enableTilt={true}
+            intro={true}
+          >
+            <section style={{ textAlign: 'center', padding: '0.35rem 0.25rem' }}>
+              <span className="arabic-inline" style={{ fontSize: '2.2rem', color: 'var(--accent-gold)', display: 'block' }}>
+                {detail.surah.name}
+              </span>
+              <h1 style={{ margin: '0.25rem 0 0', fontSize: '1.5rem', color: 'var(--rc-ink)' }}>
+                {detail.surah.number}. {detail.surah.englishName}
+              </h1>
+              <p style={{ margin: '0.25rem 0 0', fontSize: '0.88rem', color: 'var(--rc-muted)' }}>
+                {detail.surah.englishNameTranslation} · {detail.surah.numberOfAyahs} ayahs ·{' '}
+                {detail.surah.revelationType}
+              </p>
+              <p style={{ margin: '0.65rem 0 0', fontSize: '0.75rem', color: 'var(--rc-muted)' }}>
+                Sources: {detail.englishEdition} · {detail.banglaEdition} · Audio: Mishary Alafasy
+              </p>
+            </section>
+          </ReflectiveCard>
 
           {/* Display controls */}
           <div className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -278,7 +296,7 @@ export function SurahReaderPage() {
 
           {/* Bismillah Banner (omitted for Surah 9 At-Tawbah per canonical Quran text) */}
           {detail.surah.number !== 9 && detail.surah.number !== 1 && (
-            <div className="bismillah-banner">
+            <div className="bismillah-banner shiny-surface">
               <p
                 className="arabic-text"
                 style={{
@@ -287,10 +305,13 @@ export function SurahReaderPage() {
                   fontSize: 'clamp(1.6rem, 3.6vw, 2.2rem)',
                   color: '#f2dda2',
                   lineHeight: 1.7,
+                  position: 'relative',
+                  zIndex: 1,
                 }}
               >
                 بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
               </p>
+              <span className="shiny-surface__rim" aria-hidden="true" />
             </div>
           )}
 
@@ -303,95 +324,96 @@ export function SurahReaderPage() {
               const isPlaying = playingAyah === ayah.numberInSurah;
 
               return (
-                <article
+                <SpotlightCard
                   key={ayah.number}
-                  className="ayah-card stack-sm"
-                  style={{
-                    borderColor: isPlaying ? 'var(--accent-gold)' : undefined,
-                  }}
+                  className={`ayah-card${isPlaying ? ' ayah-card--playing' : ''}`}
+                  spotlightColor={isPlaying ? 'rgba(242, 221, 162, 0.24)' : 'rgba(202, 232, 212, 0.2)'}
+                  style={{ padding: 0 }}
                 >
-                  <div className="row-between">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                      <IslamicNumberStar value={ayah.numberInSurah} size={36} />
-                      <span className="surah-meta-chip">
-                        {detail.surah.number}:{ayah.numberInSurah} · Juz {ayah.juz}
-                      </span>
+                  <article className="stack-sm" style={{ padding: '1.35rem 1.45rem' }}>
+                    <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                        <IslamicNumberStar value={ayah.numberInSurah} size={36} />
+                        <span className="surah-meta-chip">
+                          {detail.surah.number}:{ayah.numberInSurah} · Juz {ayah.juz}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <button
+                          type="button"
+                          className={`ayah-play-btn${isPlaying ? ' ayah-play-btn--playing' : ''}`}
+                          onClick={() => playAyah(ayah)}
+                          aria-label={isPlaying ? `Pause ${ref}` : `Play ${ref}`}
+                        >
+                          {isPlaying ? <Pause size={14} /> : <Play size={14} fill="currentColor" />}
+                          <span>{isPlaying ? 'Playing' : 'Play'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="rc-icon-btn"
+                          onClick={() =>
+                            toggleBookmark({
+                              id: bookmarkId,
+                              type: 'quran',
+                              sourceId: detail.sourceId,
+                              reference: ref,
+                              label: `${detail.surah.englishName} (${detail.surah.number}:${ayah.numberInSurah})`,
+                              preview: ayah.textEnglish.slice(0, 140),
+                              route: `/quran/${detail.surah.number}`,
+                            })
+                          }
+                          aria-label={saved ? `Remove bookmark ${ref}` : `Bookmark ${ref}`}
+                          style={{ color: saved ? '#e6c675' : undefined }}
+                        >
+                          {saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
+                        </button>
+                        <button
+                          type="button"
+                          className="rc-icon-btn"
+                          onClick={() => void copyAyah(ayah)}
+                          aria-label={`Copy ${ref}`}
+                          style={{ color: copiedKey === ref ? '#63cf91' : undefined }}
+                        >
+                          {copiedKey === ref ? <Check size={15} /> : <Copy size={15} />}
+                        </button>
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', gap: '0.25rem' }}>
-                      <button
-                        type="button"
-                        className="btn btn-ghost"
-                        style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
-                        onClick={() => playAyah(ayah)}
-                        aria-label={isPlaying ? `Pause ${ref}` : `Play ${ref}`}
-                      >
-                        {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-ghost"
-                        style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
-                        onClick={() =>
-                          toggleBookmark({
-                            id: bookmarkId,
-                            type: 'quran',
-                            sourceId: detail.sourceId,
-                            reference: ref,
-                            label: `${detail.surah.englishName} (${detail.surah.number}:${ayah.numberInSurah})`,
-                            preview: ayah.textEnglish.slice(0, 140),
-                            route: `/quran/${detail.surah.number}`,
-                          })
-                        }
-                        aria-label={saved ? `Remove bookmark ${ref}` : `Bookmark ${ref}`}
-                      >
-                        {saved ? <BookmarkCheck size={16} color="var(--accent-gold)" /> : <Bookmark size={16} />}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-ghost"
-                        style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
-                        onClick={() => void copyAyah(ayah)}
-                        aria-label={`Copy ${ref}`}
-                      >
-                        {copiedKey === ref ? <Check size={16} color="var(--accent-primary)" /> : <Copy size={16} />}
-                      </button>
+
+                    <p className="arabic-text" style={{ margin: '0.5rem 0 0.25rem', color: '#f7f5ef' }}>
+                      {ayah.textArabic}
+                    </p>
+
+                    <div className="islamic-divider" aria-hidden="true">
+                      <span style={{ fontSize: '0.7rem' }}>✦</span>
                     </div>
-                  </div>
 
-                  <p className="arabic-text" style={{ margin: '0.5rem 0 0.25rem', color: '#f7f5ef' }}>
-                    {ayah.textArabic}
-                  </p>
+                    {preferences.showTransliteration && ayah.transliteration && (
+                      <p style={{ margin: 0, fontSize: '0.88rem', fontStyle: 'italic', color: 'var(--text-secondary)' }}>
+                        {ayah.transliteration}
+                      </p>
+                    )}
 
-                  <div className="islamic-divider" aria-hidden="true">
-                    <span style={{ fontSize: '0.7rem' }}>✦</span>
-                  </div>
+                    {showEn && ayah.textEnglish && (
+                      <p style={{ margin: 0, fontSize: '0.96rem', color: 'var(--text-primary)' }}>
+                        {ayah.textEnglish}
+                      </p>
+                    )}
 
-                  {preferences.showTransliteration && ayah.transliteration && (
-                    <p style={{ margin: 0, fontSize: '0.88rem', fontStyle: 'italic', color: 'var(--text-secondary)' }}>
-                      {ayah.transliteration}
-                    </p>
-                  )}
-
-                  {showEn && ayah.textEnglish && (
-                    <p style={{ margin: 0, fontSize: '0.96rem', color: 'var(--text-primary)' }}>
-                      {ayah.textEnglish}
-                    </p>
-                  )}
-
-                  {showBn && ayah.textBangla && (
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: '0.96rem',
-                        fontFamily: 'var(--font-bengali)',
-                        color: 'var(--text-primary)',
-                        lineHeight: 1.75,
-                      }}
-                    >
-                      {ayah.textBangla}
-                    </p>
-                  )}
-                </article>
+                    {showBn && ayah.textBangla && (
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: '0.96rem',
+                          fontFamily: 'var(--font-bengali)',
+                          color: 'var(--text-primary)',
+                          lineHeight: 1.75,
+                        }}
+                      >
+                        {ayah.textBangla}
+                      </p>
+                    )}
+                  </article>
+                </SpotlightCard>
               );
             })}
           </div>

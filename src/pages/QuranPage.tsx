@@ -18,8 +18,8 @@ import { ErrorNotice } from '../components/StateViews';
 import { Aurora } from '../components/reactbits/Aurora';
 import { BlurText } from '../components/reactbits/BlurText';
 import { Magnet } from '../components/reactbits/Magnet';
+import { ReflectiveCard } from '../components/reactbits/ReflectiveCard';
 import { SpotlightCard } from '../components/reactbits/SpotlightCard';
-import { TiltedCard } from '../components/reactbits/TiltedCard';
 import type { SurahSummary } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { fetchSurahList } from '../services/quranApi';
@@ -183,9 +183,23 @@ export function QuranPage() {
       </header>
 
       {/* Current Surah Hero Card */}
-      <TiltedCard maxTiltDeg={2.2}>
-        <Aurora className="card-hero" style={{ padding: 0 }}>
-          <section aria-label="Current Surah" style={{ padding: '1.3rem 1.5rem' }}>
+      <ReflectiveCard
+        width="100%"
+        height="auto"
+        radius={22}
+        theme="dark"
+        tint="#b8d9c4"
+        metalness={0.85}
+        roughness={0.34}
+        blurStrength={6}
+        shine={0.9}
+        glare={0.42}
+        tiltStrength={3.5}
+        enableTilt={true}
+        intro={true}
+      >
+        <Aurora className="card-hero card-hero--reflective" style={{ padding: 0 }}>
+          <section aria-label="Current Surah" style={{ padding: '0.2rem 0.25rem' }}>
             <div className="home-hero-grid">
               <img
                 src="/images/quran-arch.jpg"
@@ -278,7 +292,7 @@ export function QuranPage() {
             </div>
           </section>
         </Aurora>
-      </TiltedCard>
+      </ReflectiveCard>
 
       {/* Search + View Toggle Toolbar */}
       <div
@@ -477,40 +491,56 @@ export function QuranPage() {
       )}
 
       {/* Bottom Continue Reading Bar */}
-      <section className="continue-bar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
-          <div
-            style={{
-              width: '2.75rem',
-              height: '2.75rem',
-              borderRadius: '0.8rem',
-              background: 'linear-gradient(135deg, #2ca36e, #1a6d48)',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <BookOpen size={20} aria-hidden="true" />
+      <ReflectiveCard
+        width="100%"
+        height="auto"
+        radius={22}
+        theme="dark"
+        tint="#b8d9c4"
+        metalness={0.85}
+        roughness={0.34}
+        blurStrength={6}
+        shine={0.9}
+        glare={0.42}
+        tiltStrength={3.5}
+        enableTilt={true}
+        intro={false}
+      >
+        <section className="continue-bar continue-bar--reflective">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+            <div
+              style={{
+                width: '2.75rem',
+                height: '2.75rem',
+                borderRadius: '0.8rem',
+                background: 'linear-gradient(135deg, #2ca36e, #1a6d48)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <BookOpen size={20} aria-hidden="true" />
+            </div>
+            <div className="stack-sm" style={{ gap: '0.1rem', minWidth: 0 }}>
+              <span style={{ fontSize: '0.78rem', color: '#cfe0d1' }}>
+                {language === 'bn' ? 'কুরআন অধ্যয়ন চালিয়ে যান' : 'Continue reading Quran'}
+              </span>
+              <strong style={{ fontSize: '1.02rem', color: '#f7f5ef' }}>
+                {activeTitle} · Ayah {currentAyah}
+              </strong>
+            </div>
           </div>
-          <div className="stack-sm" style={{ gap: '0.1rem', minWidth: 0 }}>
-            <span style={{ fontSize: '0.78rem', color: '#cfe0d1' }}>
-              {language === 'bn' ? 'কুরআন অধ্যয়ন চালিয়ে যান' : 'Continue reading Quran'}
-            </span>
-            <strong style={{ fontSize: '1.02rem', color: '#f7f5ef' }}>
-              {activeTitle} · Ayah {currentAyah}
-            </strong>
-          </div>
-        </div>
 
-        <Magnet strength={0.16}>
-          <Link to={`/quran/${activeSurahNum}`} className="resume-pill">
-            <span>{readingProgress ? 'Resume' : 'Open'}</span>
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </Magnet>
-      </section>
+          <Magnet strength={0.16}>
+            <Link to={`/quran/${activeSurahNum}`} className="resume-pill">
+              <span>{readingProgress ? 'Resume' : 'Open'}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </Magnet>
+        </section>
+      </ReflectiveCard>
     </>
   );
 }

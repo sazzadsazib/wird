@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, BookMarked, Clock, Info, Sparkles } from 'lucide-react';
 import { AnimatedContent } from '../components/reactbits/AnimatedContent';
 import { BlurText } from '../components/reactbits/BlurText';
+import { ReflectiveCard } from '../components/reactbits/ReflectiveCard';
 import { SpotlightCard } from '../components/reactbits/SpotlightCard';
 import { ISLAMIC_STORIES, STORY_CATEGORIES, type IslamicStory, type StoryCategory } from '../domain/stories';
 import { useI18n } from '../i18n/I18nProvider';
@@ -114,76 +115,92 @@ export function StoriesPage() {
 
       {selected ? (
         <AnimatedContent key={selected.id}>
-          <article className="ayah-card stack-md" style={{ padding: '1.6rem 1.65rem' }}>
-            <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
-                <span className="badge badge-gold">
-                  {language === 'bn' ? 'শিক্ষণীয় গল্প (কুরআন/হাদিস নয়)' : 'Story — Not Quran or Hadith'}
-                </span>
-                <span className="surah-meta-chip">{selected.eraLabel}</span>
-              </div>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.3rem',
-                  fontSize: '0.8rem',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                <Clock size={14} aria-hidden="true" />
-                <span>{selected.readMinutes} min read</span>
-              </span>
-            </div>
-
-            <div className="stack-md" style={{ gap: '0.95rem' }}>
-              {getBody(selected).map((paragraph, idx) => (
-                <p
-                  key={idx}
+          <ReflectiveCard
+            width="100%"
+            height="auto"
+            radius={22}
+            theme="dark"
+            tint="#b8d9c4"
+            metalness={0.85}
+            roughness={0.34}
+            blurStrength={6}
+            shine={0.9}
+            glare={0.42}
+            tiltStrength={3}
+            enableTilt={true}
+            intro={true}
+          >
+            <article className="stack-md" style={{ padding: '0.25rem 0.2rem' }}>
+              <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+                  <span className="badge badge-gold">
+                    {language === 'bn' ? 'শিক্ষণীয় গল্প (কুরআন/হাদিস নয়)' : 'Story — Not Quran or Hadith'}
+                  </span>
+                  <span className="surah-meta-chip">{selected.eraLabel}</span>
+                </div>
+                <span
                   style={{
-                    margin: 0,
-                    fontSize: '1.02rem',
-                    lineHeight: 1.8,
-                    color: 'var(--text-primary)',
-                    fontFamily: language === 'bn' ? 'var(--font-bengali)' : 'var(--font-sans)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.3rem',
+                    fontSize: '0.8rem',
+                    color: 'var(--rc-muted)',
                   }}
                 >
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+                  <Clock size={14} aria-hidden="true" />
+                  <span>{selected.readMinutes} min read</span>
+                </span>
+              </div>
 
-            <div className="islamic-divider" aria-hidden="true">
-              <span style={{ fontSize: '0.7rem' }}>✦</span>
-            </div>
+              <div className="stack-md" style={{ gap: '0.95rem' }}>
+                {getBody(selected).map((paragraph, idx) => (
+                  <p
+                    key={idx}
+                    style={{
+                      margin: 0,
+                      fontSize: '1.02rem',
+                      lineHeight: 1.8,
+                      color: 'var(--rc-ink)',
+                      fontFamily: language === 'bn' ? 'var(--font-bengali)' : 'var(--font-sans)',
+                    }}
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
 
-            <div
-              style={{
-                padding: '1rem 1.15rem',
-                borderRadius: '0.95rem',
-                backgroundColor: 'rgba(34, 96, 68, 0.28)',
-                border: '1px solid rgba(99, 207, 145, 0.28)',
-              }}
-            >
+              <div className="islamic-divider" aria-hidden="true">
+                <span style={{ fontSize: '0.7rem' }}>✦</span>
+              </div>
+
               <div
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  color: '#8ce0ad',
-                  marginBottom: '0.3rem',
+                  padding: '1rem 1.15rem',
+                  borderRadius: '0.95rem',
+                  backgroundColor: 'rgba(34, 96, 68, 0.28)',
+                  border: '1px solid rgba(99, 207, 145, 0.28)',
                 }}
               >
-                <Sparkles size={14} aria-hidden="true" />
-                <span>{language === 'bn' ? 'মূল শিক্ষা' : 'Key Reflection'}</span>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    color: '#8ce0ad',
+                    marginBottom: '0.3rem',
+                  }}
+                >
+                  <Sparkles size={14} aria-hidden="true" />
+                  <span>{language === 'bn' ? 'মূল শিক্ষা' : 'Key Reflection'}</span>
+                </div>
+                <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--rc-ink)' }}>
+                  {getLesson(selected)}
+                </p>
               </div>
-              <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                {getLesson(selected)}
-              </p>
-            </div>
-          </article>
+            </article>
+          </ReflectiveCard>
         </AnimatedContent>
       ) : (
         <>

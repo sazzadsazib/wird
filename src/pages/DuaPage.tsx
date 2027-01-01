@@ -14,6 +14,7 @@ import { QuranLoader } from '../components/QuranLoader';
 import { ErrorNotice } from '../components/StateViews';
 import { AnimatedContent } from '../components/reactbits/AnimatedContent';
 import { BlurText } from '../components/reactbits/BlurText';
+import { SpotlightCard } from '../components/reactbits/SpotlightCard';
 import { DUA_CATEGORIES, QURANIC_DUA_REFS } from '../domain/duaCatalog';
 import type { DuaDetail, DuaReferenceItem } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
@@ -161,86 +162,93 @@ export function DuaPage() {
           const dua = details[ref.id];
           const bookmarkId = `dua:${ref.id}`;
           const saved = isBookmarked(bookmarkId);
+          const isPlaying = Boolean(dua && playingId === dua.id);
           return (
             <AnimatedContent key={ref.id} delayMs={Math.min(idx * 45, 220)}>
-            <article className="card stack-sm">
-              <div className="row-between" style={{ flexWrap: 'wrap' }}>
-                <div>
-                  <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>{getTitle(ref)}</h2>
-                  <span className="badge" style={{ marginTop: '0.3rem' }}>
-                    {ref.referenceLabel}
-                  </span>
-                </div>
-                {dua && (
-                  <div style={{ display: 'flex', gap: '0.25rem' }}>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
-                      onClick={() => toggleAudio(dua)}
-                      aria-label={playingId === dua.id ? 'Pause audio' : 'Play audio'}
-                    >
-                      {playingId === dua.id ? <Pause size={16} /> : <Play size={16} />}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
-                      onClick={() =>
-                        toggleBookmark({
-                          id: bookmarkId,
-                          type: 'dua',
-                          sourceId: dua.sourceId,
-                          reference: dua.referenceLabel,
-                          label: getTitle(ref),
-                          preview: dua.textEnglish.slice(0, 140),
-                          route: '/duas',
-                        })
-                      }
-                      aria-label={saved ? 'Remove bookmark' : 'Save dua'}
-                    >
-                      {saved ? <BookmarkCheck size={16} color="var(--accent-gold)" /> : <Bookmark size={16} />}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
-                      onClick={() => void copyDua(dua)}
-                      aria-label="Copy dua"
-                    >
-                      {copiedId === dua.id ? <Check size={16} color="var(--accent-primary)" /> : <Copy size={16} />}
-                    </button>
+              <SpotlightCard
+                className={`ayah-card${isPlaying ? ' ayah-card--playing' : ''}`}
+                spotlightColor={isPlaying ? 'rgba(242, 221, 162, 0.24)' : 'rgba(202, 232, 212, 0.2)'}
+                style={{ padding: 0 }}
+              >
+                <article className="stack-sm" style={{ padding: '1.35rem 1.45rem' }}>
+                  <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+                    <div>
+                      <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>{getTitle(ref)}</h2>
+                      <span className="badge" style={{ marginTop: '0.3rem' }}>
+                        {ref.referenceLabel}
+                      </span>
+                    </div>
+                    {dua && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <button
+                          type="button"
+                          className={`ayah-play-btn${isPlaying ? ' ayah-play-btn--playing' : ''}`}
+                          onClick={() => toggleAudio(dua)}
+                          aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
+                        >
+                          {isPlaying ? <Pause size={14} /> : <Play size={14} fill="currentColor" />}
+                          <span>{isPlaying ? 'Playing' : 'Play'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="rc-icon-btn"
+                          onClick={() =>
+                            toggleBookmark({
+                              id: bookmarkId,
+                              type: 'dua',
+                              sourceId: dua.sourceId,
+                              reference: dua.referenceLabel,
+                              label: getTitle(ref),
+                              preview: dua.textEnglish.slice(0, 140),
+                              route: '/duas',
+                            })
+                          }
+                          aria-label={saved ? 'Remove bookmark' : 'Save dua'}
+                          style={{ color: saved ? '#e6c675' : undefined }}
+                        >
+                          {saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
+                        </button>
+                        <button
+                          type="button"
+                          className="rc-icon-btn"
+                          onClick={() => void copyDua(dua)}
+                          aria-label="Copy dua"
+                          style={{ color: copiedId === dua.id ? '#63cf91' : undefined }}
+                        >
+                          {copiedId === dua.id ? <Check size={15} /> : <Copy size={15} />}
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
 
-              {dua ? (
-                <>
-                  <p className="arabic-text" style={{ margin: '0.35rem 0' }}>
-                    {dua.textArabic}
-                  </p>
-                  <p style={{ margin: 0, fontSize: '0.96rem', color: 'var(--text-primary)' }}>
-                    {dua.textEnglish}
-                  </p>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: '0.96rem',
-                      fontFamily: 'var(--font-bengali)',
-                      color: 'var(--text-primary)',
-                      lineHeight: 1.75,
-                    }}
-                  >
-                    {dua.textBangla}
-                  </p>
-                  <p className="field-hint" style={{ margin: 0 }}>
-                    Source: {dua.referenceLabel} · Saheeh International &amp; Muhiuddin Khan (via AlQuran Cloud)
-                  </p>
-                </>
-              ) : (
-                <p className="field-hint">{t.common.loading}</p>
-              )}
-            </article>
+                  {dua ? (
+                    <>
+                      <p className="arabic-text" style={{ margin: '0.35rem 0' }}>
+                        {dua.textArabic}
+                      </p>
+                      <p style={{ margin: 0, fontSize: '0.96rem', color: 'var(--text-primary)' }}>
+                        {dua.textEnglish}
+                      </p>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: '0.96rem',
+                          fontFamily: 'var(--font-bengali)',
+                          color: 'var(--text-primary)',
+                          lineHeight: 1.75,
+                        }}
+                      >
+                        {dua.textBangla}
+                      </p>
+                      <p className="field-hint" style={{ margin: 0 }}>
+                        Source: {dua.referenceLabel} · Saheeh International &amp; Muhiuddin Khan (via AlQuran Cloud)
+                      </p>
+                    </>
+                  ) : (
+                    <p className="field-hint">{t.common.loading}</p>
+                  )}
+                </article>
+              </SpotlightCard>
             </AnimatedContent>
           );
         })}

@@ -14,6 +14,7 @@ import { QuranLoader } from '../components/QuranLoader';
 import { ErrorNotice } from '../components/StateViews';
 import { AnimatedContent } from '../components/reactbits/AnimatedContent';
 import { BlurText } from '../components/reactbits/BlurText';
+import { ReflectiveCard } from '../components/reactbits/ReflectiveCard';
 import type { HadithItem } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { fetchHadith, HADITH_COLLECTIONS } from '../services/hadithApi';
@@ -202,88 +203,104 @@ export function HadithPage() {
 
       {!loading && item && (
         <AnimatedContent key={`${item.collectionId}-${item.hadithNumber}`}>
-        <article className="card stack-md">
-          <div className="row-between" style={{ flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
-              <span className="badge">
-                {item.collectionName} #{item.hadithNumber}
-              </span>
-              {item.sectionNumber && <span className="badge">Book {item.sectionNumber}</span>}
-              {item.grades.length > 0 ? (
-                item.grades.map((g, idx) => (
-                  <span key={`${g.name}-${idx}`} className="badge badge-gold">
-                    {g.grade} ({g.name})
+          <ReflectiveCard
+            width="100%"
+            height="auto"
+            radius={22}
+            theme="dark"
+            tint="#b8d9c4"
+            metalness={0.85}
+            roughness={0.34}
+            blurStrength={6}
+            shine={0.9}
+            glare={0.42}
+            tiltStrength={3.5}
+            enableTilt={true}
+            intro={true}
+          >
+            <article className="stack-md">
+              <div className="row-between" style={{ flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+                  <span className="badge">
+                    {item.collectionName} #{item.hadithNumber}
                   </span>
-                ))
-              ) : (
-                <span className="badge" style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-secondary)' }}>
-                  Grade not provided by edition
-                </span>
+                  {item.sectionNumber && <span className="badge">Book {item.sectionNumber}</span>}
+                  {item.grades.length > 0 ? (
+                    item.grades.map((g, idx) => (
+                      <span key={`${g.name}-${idx}`} className="badge badge-gold">
+                        {g.grade} ({g.name})
+                      </span>
+                    ))
+                  ) : (
+                    <span className="badge" style={{ backgroundColor: 'rgba(19, 52, 38, 0.72)', color: 'var(--rc-muted)' }}>
+                      Grade not provided by edition
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.35rem' }}>
+                  <button
+                    type="button"
+                    className="rc-icon-btn"
+                    onClick={() =>
+                      toggleBookmark({
+                        id: bookmarkId,
+                        type: 'hadith',
+                        sourceId: item.sourceId,
+                        reference: `${item.collectionName} #${item.hadithNumber}`,
+                        label: `${item.collectionName} #${item.hadithNumber}`,
+                        preview: (item.textEnglish || item.textBangla).slice(0, 140),
+                        route: '/hadith',
+                      })
+                    }
+                    aria-label={saved ? 'Remove bookmark' : 'Save hadith'}
+                    style={{ color: saved ? '#e6c675' : undefined }}
+                  >
+                    {saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
+                  </button>
+                  <button
+                    type="button"
+                    className="rc-icon-btn"
+                    onClick={() => void copyHadith()}
+                    aria-label="Copy hadith"
+                    style={{ color: copied ? '#63cf91' : undefined }}
+                  >
+                    {copied ? <Check size={15} /> : <Copy size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              {item.textArabic && (
+                <p className="arabic-text" style={{ margin: 0, color: 'var(--rc-ink)' }}>
+                  {item.textArabic}
+                </p>
               )}
-            </div>
 
-            <div style={{ display: 'flex', gap: '0.25rem' }}>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
-                onClick={() =>
-                  toggleBookmark({
-                    id: bookmarkId,
-                    type: 'hadith',
-                    sourceId: item.sourceId,
-                    reference: `${item.collectionName} #${item.hadithNumber}`,
-                    label: `${item.collectionName} #${item.hadithNumber}`,
-                    preview: (item.textEnglish || item.textBangla).slice(0, 140),
-                    route: '/hadith',
-                  })
-                }
-                aria-label={saved ? 'Remove bookmark' : 'Save hadith'}
-              >
-                {saved ? <BookmarkCheck size={16} color="var(--accent-gold)" /> : <Bookmark size={16} />}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                style={{ minHeight: '2.1rem', padding: '0 0.5rem' }}
-                onClick={() => void copyHadith()}
-                aria-label="Copy hadith"
-              >
-                {copied ? <Check size={16} color="var(--accent-primary)" /> : <Copy size={16} />}
-              </button>
-            </div>
-          </div>
+              {item.textEnglish && (
+                <p style={{ margin: 0, fontSize: '0.97rem', color: 'var(--rc-ink)' }}>
+                  {item.textEnglish}
+                </p>
+              )}
 
-          {item.textArabic && (
-            <p className="arabic-text" style={{ margin: 0 }}>
-              {item.textArabic}
-            </p>
-          )}
+              {item.textBangla && (
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: '0.97rem',
+                    fontFamily: 'var(--font-bengali)',
+                    color: 'var(--rc-ink)',
+                    lineHeight: 1.75,
+                  }}
+                >
+                  {item.textBangla}
+                </p>
+              )}
 
-          {item.textEnglish && (
-            <p style={{ margin: 0, fontSize: '0.97rem', color: 'var(--text-primary)' }}>
-              {item.textEnglish}
-            </p>
-          )}
-
-          {item.textBangla && (
-            <p
-              style={{
-                margin: 0,
-                fontSize: '0.97rem',
-                fontFamily: 'var(--font-bengali)',
-                color: 'var(--text-primary)',
-                lineHeight: 1.75,
-              }}
-            >
-              {item.textBangla}
-            </p>
-          )}
-
-          <p className="field-hint" style={{ margin: 0 }}>
-            Source: fawazahmed0/hadith-api (via jsDelivr CDN). Grading can differ between scholars and editions; Wird displays only what the edition supplies.
-          </p>
-        </article>
+              <p className="field-hint" style={{ margin: 0, color: 'var(--rc-muted)' }}>
+                Source: fawazahmed0/hadith-api (via jsDelivr CDN). Grading can differ between scholars and editions; Wird displays only what the edition supplies.
+              </p>
+            </article>
+          </ReflectiveCard>
         </AnimatedContent>
       )}
     </>
