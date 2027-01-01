@@ -1,5 +1,16 @@
 import { Link } from 'react-router-dom';
-import { BookMarked, Clock, Compass, HeartHandshake, Languages, Library } from 'lucide-react';
+import {
+  BookMarked,
+  Calendar,
+  CalendarCheck,
+  Clock,
+  Compass,
+  HeartHandshake,
+  Languages,
+  Library,
+  PenLine,
+  Sun,
+} from 'lucide-react';
 import { AnimatedContent } from '../components/reactbits/AnimatedContent';
 import { BlurText } from '../components/reactbits/BlurText';
 import { SpotlightCard } from '../components/reactbits/SpotlightCard';
@@ -50,6 +61,46 @@ export function ExplorePage() {
       title: t.explore.hadithTitle,
       body: 'Browse 6 major collections in Arabic, English & Bangla with source-supplied grading only.',
       icon: Library,
+      badge: t.sources.statusActive,
+    },
+    {
+      to: '/tracker',
+      title: language === 'bn' ? 'সালাত ট্র্যাকার ও রোজা' : 'Salat Tracker & Fasting',
+      body:
+        language === 'bn'
+          ? 'প্রতিদিনের ৫ ওয়াক্ত নামাজের ব্যক্তিগত হিসাব এবং সাহরি ও ইফতারের সময়।'
+          : 'Private daily prayer checklist, 7-day reflection grid, and Sehri/Iftar times.',
+      icon: CalendarCheck,
+      badge: t.sources.statusActive,
+    },
+    {
+      to: '/adhkar',
+      title: language === 'bn' ? 'সকাল ও সন্ধ্যার যিকির' : 'Morning & Evening Adhkar',
+      body:
+        language === 'bn'
+          ? 'যাচাইকৃত কুরআনের আয়াতের মাধ্যমে সকাল ও সন্ধ্যার যিকির ও কাউন্টার।'
+          : 'Guided Quranic remembrance cards with built-in tap-to-count progress.',
+      icon: Sun,
+      badge: t.sources.statusActive,
+    },
+    {
+      to: '/journal',
+      title: language === 'bn' ? 'ব্যক্তিগত জার্নাল' : 'Reflection Journal',
+      body:
+        language === 'bn'
+          ? 'আয়াত বা ইবাদত নিয়ে আপনার ব্যক্তিগত নোট (শুধুমাত্র ডিভাইসে সংরক্ষিত)।'
+          : 'Private offline worship notes and reflections included in JSON export.',
+      icon: PenLine,
+      badge: t.sources.statusActive,
+    },
+    {
+      to: '/calendar',
+      title: language === 'bn' ? 'ইসলামী ক্যালেন্ডার' : 'Islamic Calendar',
+      body:
+        language === 'bn'
+          ? 'মাসিক হিজরি ও গ্রেগরিয়ান ক্যালেন্ডার এবং গুরুত্বপূর্ণ ইসলামী দিনসমূহ।'
+          : 'Monthly Hijri + Gregorian calendar and upcoming notable Islamic dates.',
+      icon: Calendar,
       badge: t.sources.statusActive,
     },
     {

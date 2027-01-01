@@ -4,6 +4,7 @@ import { ArrowLeft, Bell, BellOff, MapPin } from 'lucide-react';
 import { AnimatedList } from '../components/reactbits/AnimatedList';
 import { BlurText } from '../components/reactbits/BlurText';
 import { ASR_METHODS, PRAYER_METHODS } from '../domain/prayerMethods';
+import { sendBrowserNotification } from '../hooks/usePrayerNotifications';
 import {
   calculatePrayerSchedule,
   calculateWeeklyPrayerSchedule,
@@ -162,17 +163,35 @@ export function PrayerSchedulePage() {
             <p className="field-hint" style={{ margin: 0 }}>
               {t.prayerPage.timezoneLabel}: <strong>{schedule.timezone}</strong>
             </p>
-            {notifStatus !== 'granted' && notifStatus !== 'unsupported' && (
-              <button
-                type="button"
-                className="btn btn-secondary"
-                style={{ minHeight: '2.25rem' }}
-                onClick={requestNotificationPermission}
-              >
-                <Bell size={14} aria-hidden="true" />
-                <span>Allow browser notifications</span>
-              </button>
-            )}
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {notifStatus !== 'granted' && notifStatus !== 'unsupported' && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ minHeight: '2.25rem' }}
+                  onClick={requestNotificationPermission}
+                >
+                  <Bell size={14} aria-hidden="true" />
+                  <span>Allow browser notifications</span>
+                </button>
+              )}
+              {notifStatus === 'granted' && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ minHeight: '2.25rem' }}
+                  onClick={() =>
+                    void sendBrowserNotification(
+                      'Wird — Salat Notification Test',
+                      `Notifications are active for ${preferences.location.label}.`
+                    )
+                  }
+                >
+                  <Bell size={14} aria-hidden="true" />
+                  <span>Send test notification</span>
+                </button>
+              )}
+            </div>
           </div>
           <p className="field-hint" style={{ margin: 0 }}>
             {t.settings.notificationLimit} (Status: {notifStatus})

@@ -56,10 +56,24 @@ export interface UserPreferences {
   showTransliteration: boolean;
   hapticsEnabled: boolean;
   soundEnabled: boolean;
+  reciterId: ReciterId;
   location: LocationPreference;
   prayerSettings: PrayerCalculationSettings;
   notifications: PrayerNotificationPreference;
 }
+
+export type ReciterId = 'ar.alafasy' | 'ar.abdulbasitmurattal' | 'ar.husary' | 'ar.abdurrahmaansudais';
+
+export interface JournalEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  title: string;
+  content: string;
+  reference?: string;
+  updatedAt: string;
+}
+
+export type DailyPrayerLog = Record<string, Partial<Record<Exclude<PrayerName, 'sunrise'>, boolean>>>;
 
 export interface PrayerScheduleItem {
   name: PrayerName;
@@ -212,4 +226,6 @@ export interface WirdLocalData {
   tasbihCounters: TasbihCounter[];
   bookmarks: Bookmark[];
   readingProgress: ReadingProgress | null;
+  prayerLog: DailyPrayerLog;
+  journalEntries: JournalEntry[];
 }

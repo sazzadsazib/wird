@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type {
   Bookmark,
+  DailyPrayerLog,
+  JournalEntry,
+  PrayerName,
   ReadingProgress,
   TasbihCounter,
   UserPreferences,
@@ -14,18 +17,25 @@ import {
   saveLocalData,
 } from './db';
 
+type TrackablePrayer = Exclude<PrayerName, 'sunrise'>;
+
 interface PreferencesContextValue {
   data: WirdLocalData;
   preferences: UserPreferences;
   tasbihCounters: TasbihCounter[];
   bookmarks: Bookmark[];
   readingProgress: ReadingProgress | null;
+  prayerLog: DailyPrayerLog;
+  journalEntries: JournalEntry[];
   updatePreferences: (updater: (prev: UserPreferences) => UserPreferences) => void;
   updateTasbihCounters: (updater: (prev: TasbihCounter[]) => TasbihCounter[]) => void;
   toggleBookmark: (item: Omit<Bookmark, 'savedAt'>) => void;
   removeBookmark: (id: string) => void;
   isBookmarked: (id: string) => boolean;
   setReadingProgress: (progress: ReadingProgress) => void;
+  togglePrayerLogged: (dateKey: string, prayer: TrackablePrayer) => void;
+  saveJournalEntry: (entry: Omit<JournalEntry, 'updatedAt'>) => void;
+  deleteJournalEntry: (id: string) => void;
   exportData: () => string;
   resetAllData: () => void;
 }
@@ -54,6 +64,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       tasbihCounters: data.tasbihCounters,
       bookmarks: data.bookmarks,
       readingProgress: data.readingProgress,
+      prayerLog: data.prayerLog,
+      journalEntries: data.journalEntries,
       updatePreferences: (updater) =>
         setData((prev) => ({
           ...prev,
@@ -84,6 +96,36 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         setData((prev) => ({
           ...prev,
           readingProgress: progress,
+        })),
+      togglePrayerLogged: (dateKey, prayer) =>
+        setData((prev) => {
+          const dayLog = prev.prayerLog[dateKey] ?? {};
+          return {
+            ...prev,
+            prayerLog: {
+              ...prev.prayerLog,
+              [dateKey]: {
+                ...dayLog,
+                [prayer]: !dayLog[prayer],
+              },
+            },
+          };
+        }),
+      saveJournalEntry: (entry) =>
+        setData((prev) => {
+          const nextEntry: JournalEntry = { ...entry, updatedAt: new Date().toISOString() };
+          const exists = prev.journalEntries.some((e) => e.id === entry.id);
+          return {
+            ...prev,
+            journalEntries: exists
+              ? prev.journalEntries.map((e) => (e.id === entry.id ? nextEntry : e))
+              : [nextEntry, ...prev.journalEntries],
+          };
+        }),
+      deleteJournalEntry: (id) =>
+        setData((prev) => ({
+          ...prev,
+          journalEntries: prev.journalEntries.filter((e) => e.id !== id),
         })),
       exportData: () => exportLocalDataJson(data),
       resetAllData: () => {

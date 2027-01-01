@@ -14,6 +14,7 @@ export function createDefaultPreferences(): UserPreferences {
     showTransliteration: true,
     hapticsEnabled: true,
     soundEnabled: false,
+    reciterId: 'ar.alafasy',
     location: {
       mode: 'manual',
       label: 'Dhaka, Bangladesh',
@@ -95,6 +96,8 @@ export function createDefaultLocalData(): WirdLocalData {
     tasbihCounters: createDefaultTasbihCounters(),
     bookmarks: [],
     readingProgress: null,
+    prayerLog: {},
+    journalEntries: [],
   };
 }
 
@@ -147,6 +150,9 @@ export function loadLocalData(): WirdLocalData {
           : defaults.tasbihCounters,
       bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
       readingProgress: parsed.readingProgress ?? null,
+      prayerLog:
+        parsed.prayerLog && typeof parsed.prayerLog === 'object' ? parsed.prayerLog : {},
+      journalEntries: Array.isArray(parsed.journalEntries) ? parsed.journalEntries : [],
     };
   } catch {
     return createDefaultLocalData();

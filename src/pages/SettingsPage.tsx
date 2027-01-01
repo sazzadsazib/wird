@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, Trash2, MapPin, ChevronRight, Info } from 'lucide-react';
+import { Download, Trash2, MapPin, ChevronRight, Info, Bell } from 'lucide-react';
+import { sendBrowserNotification } from '../hooks/usePrayerNotifications';
 import { ErrorNotice } from '../components/StateViews';
 import { BlurText } from '../components/reactbits/BlurText';
 import { ASR_METHODS, PRAYER_METHODS, PRESET_CITIES } from '../domain/prayerMethods';
@@ -260,6 +261,33 @@ export function SettingsPage() {
           />
         </label>
         <p className="field-hint">{t.settings.notificationLimit}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ minHeight: '2.2rem' }}
+            onClick={async () => {
+              if (typeof Notification === 'undefined') return;
+              const perm =
+                Notification.permission === 'granted'
+                  ? 'granted'
+                  : await Notification.requestPermission();
+              if (perm === 'granted') {
+                updatePreferences((prev) => ({
+                  ...prev,
+                  notifications: { ...prev.notifications, enabled: true },
+                }));
+                await sendBrowserNotification(
+                  'Wird — Salat Notification Test',
+                  `Notifications are active for ${preferences.location.label}.`
+                );
+              }
+            }}
+          >
+            <Bell size={14} aria-hidden="true" />
+            <span>Test browser notification</span>
+          </button>
+        </div>
       </section>
 
       {/* Privacy & Data */}

@@ -21,6 +21,7 @@ import { BlurText } from '../components/reactbits/BlurText';
 import { Magnet } from '../components/reactbits/Magnet';
 import { ReflectiveCard } from '../components/reactbits/ReflectiveCard';
 import { SpotlightCard } from '../components/reactbits/SpotlightCard';
+import { JUZ_STARTS } from '../domain/quranMeta';
 import type { SurahSummary } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { fetchSurahList } from '../services/quranApi';
@@ -408,6 +409,39 @@ export function QuranPage() {
             <List size={15} aria-hidden="true" />
             <span>{listLabel}</span>
           </button>
+        </div>
+      </div>
+
+      {/* Quick Juz / Para 1–30 Jump Strip */}
+      <div className="stack-sm" style={{ gap: '0.4rem' }}>
+        <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+          {language === 'bn' ? 'পারা / জুজ (১–৩০) দ্রুত নির্বাচন' : 'Quick jump by Juz / Para (1–30)'}
+        </span>
+        <div
+          style={{
+            display: 'flex',
+            gap: '0.4rem',
+            overflowX: 'auto',
+            paddingBottom: '0.35rem',
+          }}
+        >
+          {JUZ_STARTS.map((j) => (
+            <Link
+              key={j.juz}
+              to={`/quran/${j.surah}`}
+              title={`Juz ${j.juz} — ${j.name}`}
+              className="surah-meta-chip"
+              style={{
+                padding: '0.32rem 0.68rem',
+                fontSize: '0.74rem',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              Juz {j.juz}
+            </Link>
+          ))}
         </div>
       </div>
 

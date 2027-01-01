@@ -11,6 +11,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { QuranLoader } from '../components/QuranLoader';
+import { ShareCardButton } from '../components/ShareCardButton';
 import { ErrorNotice } from '../components/StateViews';
 import { AnimatedContent } from '../components/reactbits/AnimatedContent';
 import { BlurText } from '../components/reactbits/BlurText';
@@ -279,6 +280,11 @@ export function HadithPage() {
                   >
                     {saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
                   </button>
+                  <ShareCardButton
+                    arabic={item.textArabic}
+                    translation={item.textEnglish || item.textBangla}
+                    reference={`${item.collectionName} #${item.hadithNumber}`}
+                  />
                   <button
                     type="button"
                     className="rc-icon-btn"

@@ -2,11 +2,15 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
+import { usePrayerNotifications } from './hooks/usePrayerNotifications';
 import { I18nProvider } from './i18n/I18nProvider';
+import { AdhkarPage } from './pages/AdhkarPage';
+import { CalendarPage } from './pages/CalendarPage';
 import { DuaPage } from './pages/DuaPage';
 import { ExplorePage } from './pages/ExplorePage';
 import { HadithPage } from './pages/HadithPage';
 import { HomePage } from './pages/HomePage';
+import { JournalPage } from './pages/JournalPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PrayerSchedulePage } from './pages/PrayerSchedulePage';
@@ -18,6 +22,7 @@ import { SourcesPage } from './pages/SourcesPage';
 import { StoriesPage } from './pages/StoriesPage';
 import { SurahReaderPage } from './pages/SurahReaderPage';
 import { TasbihPage } from './pages/TasbihPage';
+import { TrackerPage } from './pages/TrackerPage';
 import { PreferencesProvider, usePreferences } from './storage/PreferencesProvider';
 
 function ScrollToTop() {
@@ -31,6 +36,7 @@ function ScrollToTop() {
 
 function AppRoutes() {
   const { preferences } = usePreferences();
+  usePrayerNotifications();
 
   return (
     <Routes>
@@ -48,6 +54,10 @@ function AppRoutes() {
         <Route path="/duas" element={<DuaPage />} />
         <Route path="/hadith" element={<HadithPage />} />
         <Route path="/stories" element={<StoriesPage />} />
+        <Route path="/tracker" element={<TrackerPage />} />
+        <Route path="/adhkar" element={<AdhkarPage />} />
+        <Route path="/journal" element={<JournalPage />} />
+        <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/tasbih" element={<TasbihPage />} />
         <Route path="/library" element={<LibraryPage />} />
         <Route path="/prayer-times" element={<PrayerSchedulePage />} />
