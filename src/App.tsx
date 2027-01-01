@@ -12,6 +12,7 @@ import { OnboardingPage } from './pages/OnboardingPage';
 import { PrayerSchedulePage } from './pages/PrayerSchedulePage';
 import { QiblaPage } from './pages/QiblaPage';
 import { QuranPage } from './pages/QuranPage';
+import { QuranWordsPage } from './pages/QuranWordsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SourcesPage } from './pages/SourcesPage';
 import { StoriesPage } from './pages/StoriesPage';
@@ -41,6 +42,7 @@ function AppRoutes() {
       >
         <Route path="/" element={<HomePage />} />
         <Route path="/quran" element={<QuranPage />} />
+        <Route path="/quran-words" element={<QuranWordsPage />} />
         <Route path="/quran/:surahNumber" element={<SurahReaderPage />} />
         <Route path="/explore" element={<ExplorePage />} />
         <Route path="/duas" element={<DuaPage />} />

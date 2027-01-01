@@ -5,6 +5,7 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
+  Languages,
   LayoutGrid,
   List,
   Play,
@@ -293,6 +294,62 @@ export function QuranPage() {
           </section>
         </Aurora>
       </ReflectiveCard>
+
+      {/* Learn Quran Fast — Most Used Words Banner */}
+      <SpotlightCard className="card" style={{ padding: 0 }}>
+        <Link
+          to="/quran-words"
+          className="row-between"
+          style={{
+            padding: '1rem 1.2rem',
+            textDecoration: 'none',
+            color: 'var(--text-primary)',
+            gap: '0.85rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0, flex: '1 1 220px' }}>
+            <div
+              style={{
+                width: '2.55rem',
+                height: '2.55rem',
+                borderRadius: '0.78rem',
+                background: 'linear-gradient(135deg, rgba(230, 198, 117, 0.28), rgba(44, 163, 110, 0.3))',
+                border: '1px solid rgba(230, 198, 117, 0.38)',
+                color: '#f0d797',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Languages size={19} aria-hidden="true" />
+            </div>
+            <div className="stack-sm" style={{ gap: '0.12rem', minWidth: 0 }}>
+              <strong style={{ fontSize: '0.98rem', color: 'var(--text-primary)' }}>
+                {language === 'bn'
+                  ? 'কুরআনের সর্বাধিক ব্যবহৃত শব্দ'
+                  : language === 'ar'
+                    ? 'أكثر الكلمات استخدامًا في القرآن'
+                    : 'Most Used Words in Quran'}
+              </strong>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                {language === 'bn'
+                  ? 'দ্রুত কুরআন বোঝার জন্য শব্দ, অর্থ ও ফ্ল্যাশকার্ড অনুশীলন করুন।'
+                  : 'Learn high-frequency words, meanings & flashcards to understand Quran faster.'}
+              </span>
+            </div>
+          </div>
+
+          <span
+            className="badge badge-gold"
+            style={{ padding: '0.32rem 0.78rem', fontSize: '0.78rem', gap: '0.25rem', flexShrink: 0 }}
+          >
+            <span>{language === 'bn' ? 'শিখুন' : 'Learn Fast'}</span>
+            <ChevronRight size={14} aria-hidden="true" />
+          </span>
+        </Link>
+      </SpotlightCard>
 
       {/* Search + View Toggle Toolbar */}
       <div

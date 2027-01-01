@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BookMarked, Clock, Compass, HeartHandshake, Library } from 'lucide-react';
+import { BookMarked, Clock, Compass, HeartHandshake, Languages, Library } from 'lucide-react';
 import { AnimatedContent } from '../components/reactbits/AnimatedContent';
 import { BlurText } from '../components/reactbits/BlurText';
 import { SpotlightCard } from '../components/reactbits/SpotlightCard';
@@ -22,6 +22,21 @@ export function ExplorePage() {
       body: t.explore.qiblaBody,
       icon: Compass,
       badge: t.sources.statusActive,
+    },
+    {
+      to: '/quran-words',
+      title:
+        language === 'bn'
+          ? 'কুরআনের সর্বাধিক ব্যবহৃত শব্দ'
+          : language === 'ar'
+            ? 'أكثر الكلمات استخدامًا في القرآن'
+            : 'Most Used Words in Quran',
+      body:
+        language === 'bn'
+          ? 'দ্রুত কুরআন বোঝার জন্য সর্বাধিক ব্যবহৃত শব্দ, অর্থ, রুট ও ফ্ল্যাশকার্ড।'
+          : 'Learn high-frequency Quranic words with Arabic, English & Bangla meanings, roots, and flashcards.',
+      icon: Languages,
+      badge: language === 'bn' ? 'দ্রুত শিখুন' : 'Learn Fast',
     },
     {
       to: '/duas',
