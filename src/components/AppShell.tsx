@@ -39,11 +39,29 @@ interface NavGroup {
   items: NavEntry[];
 }
 
+const SIDEBAR_STORAGE_KEY = 'wird_sidebar_collapsed_v1';
+const DEFAULT_COLLAPSED: Record<string, boolean> = {
+  worship: true,
+  learn: true,
+  personal: true,
+};
+
+function loadCollapsedState(): Record<string, boolean> {
+  try {
+    const raw = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (!raw) return DEFAULT_COLLAPSED;
+    const parsed = JSON.parse(raw) as Record<string, boolean>;
+    return { ...DEFAULT_COLLAPSED, ...parsed };
+  } catch {
+    return DEFAULT_COLLAPSED;
+  }
+}
+
 export function AppShell() {
   const { t, language } = useI18n();
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(loadCollapsedState);
 
   const groups: NavGroup[] = [
     {
@@ -87,7 +105,15 @@ export function AppShell() {
   ];
 
   const toggleGroup = (id: string) => {
-    setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
+    setCollapsed((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
   };
 
   const isDrawerRouteActive = groups.some((g) =>
